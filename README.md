@@ -28,7 +28,7 @@ Scripts live in:
 Vault lives in:
 `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/vault/`
 
-🟢 = calls an external LLM API (Gemini via REST, `AI_PROVIDER=gemini`; `llm.py` can switch back to Claude) — costs money / requires internet
+🟢 = calls an LLM (Claude Opus 5.5 on Sean's claude.ai subscription via headless `claude -p`, `AI_PROVIDER=claude_cli`, since 2026-11-29; Gemini REST is the automatic fallback) — requires internet, and draws on the same 5-hour Claude allowance as interactive use
 ⛓ = runs as a step of the **morning chain** (`morning_chain.sh`, 5:30am): in dependency order, each step only after the one it needs has succeeded
 🔁 = has backup triggers: launchd fires it three times a morning and `~/scripts/resilient_run.sh` makes finished steps no-ops
 ⏰ = runs automatically via launchd
@@ -233,7 +233,7 @@ python3 weekly_report.py --dry-run         # preview without writing
 | `morning_chain.sh` ⏰ | Runs the morning's dependent jobs in order — see **Automation**. `--dry-run` shows what each step would do; `--force-brief` re-runs just today's brief (a same-day rescan). |
 | `quotes_index.py` / `quotes_blockids.py` / `quotes_daily.py` | Build the lifetime quote index (with `^id` block anchors in the source pages), and deal three not-yet-shown quotes into each morning's `## Quotes`, tracked in `quotes_ledger.json` so the deck cycles through everything before repeating. The index rebuild and anchor stamping are ⛓ step 6 — **nothing scheduled them before 2026-10-30**, so the deck had been frozen since Aug 16 and the first scheduled rebuild added 84 quotes. Ids are hashes of the quote text, so editing a quote gives it a new id; nothing in your source files is touched by a rebuild except the invisible `^id` markers. |
 | `sync_readme.py` 👤 | Copies this README into the vault twin (`_inbox/README.md`), keeping the two deliberate differences: no Setup section in the vault, and the vault's own personal "For Notes" addresses (the repo is public). Edit the repo copy, then run it; `--check` reports drift. |
-| `llm.py` | Provider-agnostic completion (Gemini or Anthropic, chosen by `AI_PROVIDER`) with token-usage logging. |
+| `llm.py` | Provider-agnostic completion with token-usage logging. `AI_PROVIDER=claude_cli` (live): Claude via the subscription login, from an empty folder with tools/settings/memory off and `ANTHROPIC_API_KEY` stripped (else it would bill the API); falls back to Gemini on any failure (lapsed login → rerun `claude auth login`; used-up 5-hour window; outage). Fallback calls are logged with a `(fallback)` label, subscription calls as `claude-opus-5-5 (subscription)` at $0. `gemini` and `anthropic` (API) remain selectable. Identical copy in daily_brief/ and natsec_jobs/. |
 
 ---
 
@@ -296,7 +296,7 @@ launchctl load   ~/Library/LaunchAgents/com.seang.<name>.plist
 
 **The carry-forward loop:** each morning `--parse` (chain step 1) writes every topic subsection whose `Reviewed` box is still unticked to `_inbox/brief_carryover.md`; `--generate` (step 2) injects it into the new note (headed "*N unread from <date>*", counting sections, not checkboxes) and deletes the file; minutes later the brief (step 4) merges those items into its fresh synthesis. A section keeps coming back until you tick it. On a normal day the file exists only for the seconds between steps 1 and 2. Carried items are joined by exactly one `---` rule, however many days they ride along (before 2026-11-29 each carry added another, so a stale item gathered a stack of them).
 
-**If the brief fails, you'll see yesterday's items instead of a fresh brief** — the injected carryover is all the section holds. Look for `Traceback` in `~/Library/Logs/daily-brief-detail.log`. Since 2026-11-29 a crashed run exits non-zero (`run_daily_brief.sh` passes the Python exit code through), so `resilient_run.sh` retries it and alerts if every attempt fails; before that, the wrapper always reported success, and Gemini read timeouts went unnoticed Nov 25–29. `llm.py` now also retries timeouts and dropped connections, with a 300-second read timeout.
+**If the brief fails, you'll see yesterday's items instead of a fresh brief** — the injected carryover is all the section holds. Look for `Traceback` in `~/Library/Logs/daily-brief-detail.log`. Since 2026-11-29 a crashed run exits non-zero (`run_daily_brief.sh` passes the Python exit code through), so `resilient_run.sh` retries it and alerts if every attempt fails; before that, the wrapper always reported success, and Gemini read timeouts went unnoticed Nov 25–29. `llm.py` now also retries timeouts and dropped connections, with a 300-second read timeout. (Since the switch to Claude the same day, Gemini is only the fallback.)
 
 Two more sections can appear when relevant:
 - **"⚠ Flagged — Left Unread (Safety Check)"** — a structural belt-and-suspenders check: if an email was ever judged relevant but somehow didn't make it into a synthesized section, it's listed here and explicitly NOT marked read, rather than trusting the normal-case guarantee blindly.
