@@ -829,6 +829,12 @@ def parse(today: date, allow_today: bool = False):
         # whether the section has been reviewed) and shouldn't by itself force
         # a reviewed section back into tomorrow's carryover. Matches
         # daily_brief_v2.py's own collect_carryover(), which gates the same way.
+        # Standalone "---" lines inside a block are separators from an earlier
+        # carry (the join below adds one between blocks, and the peel above
+        # moves it onto the next block's front). Kept, they compound: an item
+        # carried for five days arrived under five stacked rules. Drop them so
+        # the join adds exactly one, however many days a block is carried.
+        blocks = [re.sub(r"^---[ \t]*$\n?", "", b, flags=re.MULTILINE) for b in blocks]
         unchecked = [b.strip() for b in blocks if re.search(r"^- \[ \] Reviewed\b", b, re.MULTILINE)]
         if unchecked:
             carryover_path = INBOX_DIR / "brief_carryover.md"
