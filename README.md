@@ -156,7 +156,7 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
 
 | Section | Destination |
 |---|---|
-| ## A Calendar of Wisdom | `_journal/MM-DD.md` → `## <year>` block |
+| ## A Calendar of Wisdom | `_journal/MM-DD.md` → `## <year>` block. A *Meditations* passage (a line like `Marcus Aurelius, *Meditations*, 2.2`, then your English) is laid out like Sententiae — **bold** citation, `>` quoted English, *italic* Greek. If you didn't type the Greek, `--parse` finds it in Wikisource's Greek text (🟢 Claude picks the span matching your excerpt; it's kept only if it appears letter-for-letter in Wikisource). On any failure the entry is saved without Greek. The Tolstoy reading is untouched. |
 | ## Al-Anon | `_journal/MM-DD.md` → `## <year>` block. The heading links to *Courage to Change*; the *One Day at a Time* link on the line beneath it is removed by `--parse`, so it never reaches the journal. |
 | ## Sententiae Antiquae | `_journal/MM-DD.md` → `## <year>` block. Paste the passage as it comes (citation, translation in quotes, original); `--parse` lays it out as a **bold** citation, a `>` quoted translation and an *italic* original, joining the PDF's hard-wrapped lines, so it reads like the older entries in On This Day. An entry it can't read confidently (no translation in quotes) is filed exactly as written; hashtags or comments after the passage are kept below it. |
 | ## Words | `_journal/MM-DD.md` → `## <year>` block (+ new words → `_words.md`) |
@@ -227,6 +227,7 @@ python3 weekly_report.py --dry-run         # preview without writing
 
 | File | What |
 |---|---|
+| `meditations_greek.py` | Adds verbatim-checked Greek to *Meditations* passages in Calendar of Wisdom for `--parse`; books cached in `~/Library/Caches/seanipedia/meditations/`. Backfill a past day: `python3 meditations_greek.py <journal file> <year>`. |
 | `sententiae_format.py` | Lays out a raw Sententiae paste (bold citation, quoted translation, italic original) for `--parse`. Never drops words; anything it can't parse is passed through verbatim. |
 | `journal_years.py` | The year-stacked `_journal/MM-DD.md` format: parse a day's `## YYYY` blocks, set one year's block (idempotent), refuse to write a file it can't parse. Shared by `daily.py`, `weekly_report.py` and the migration so they can't disagree. |
 | `migrate_journal_years.py` 👤 | One-time (run 2026-10-27) conversion of the 312 flat journal files into year blocks. Dry run by default; `--apply` to write; `--only 10-27` for one day. Safe to re-run — already-stacked files are skipped. |

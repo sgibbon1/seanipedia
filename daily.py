@@ -6,7 +6,7 @@ Usage:
   python3 daily.py --parse      # 10pm: route today's content into _outbox/
 
 Sections in the daily note (in order):
-  ## A Calendar of Wisdom  ─┐
+  ## A Calendar of Wisdom  ─┐  (Meditations quotes: + Greek, see meditations_greek.py)
   ## Al-Anon                ├─ → _journal/MM-DD.md
   ## Sententiae Antiquae    │
   ## Words                 ─┘  (+ new words → _words.md)
@@ -40,6 +40,7 @@ from dotenv import load_dotenv
 # nightly parse and the one-time migration can't drift apart.
 import journal_years
 import sententiae_format
+import meditations_greek
 
 # Secrets: LOCAL disk first (~/.config/seanipedia/.env), Drive copy as fallback.
 # Reading .env off the Google Drive mount is what killed the 2026-08-12 scheduled
@@ -692,6 +693,15 @@ def parse(today: date, allow_today: bool = False):
     if journal_sections.get("sententiae"):
         journal_sections["sententiae"] = sententiae_format.format_sententiae(
             journal_sections["sententiae"])
+    # A Marcus Aurelius passage under Calendar of Wisdom gets the same layout,
+    # plus the original Greek from Wikisource (verbatim-checked). Any failure
+    # saves the section exactly as written — see meditations_greek.py.
+    if journal_sections.get("tolstoy"):
+        try:
+            journal_sections["tolstoy"] = meditations_greek.format_calendar(
+                journal_sections["tolstoy"])
+        except Exception as exc:
+            print(f"  Meditations: formatting skipped — {exc}")
 
     if any(journal_sections.values()):
         # _journal/MM-DD.md is perennial — keyed by calendar day, because the
