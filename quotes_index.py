@@ -271,6 +271,8 @@ _SECTION_WORDS = {
 _SECTION_WORDS = {w.lower() for w in _SECTION_WORDS}
 
 
+_CAPTURE_STAMP_RE = re.compile(r"^\*Sean, \d{4}-\d{2}-\d{2} — via _inbox\*$")
+
 _ORPHAN_ATTR_RE = re.compile(r"^\s*[-–—]\s*\[?[\"“]?[A-ZΑ-ΩА-Я\[]")
 
 # A bare scripture/reference pointer rather than a quote:
@@ -304,6 +306,38 @@ def _merge_orphan_attributions(blocks: list[tuple[int, str]]) -> list[tuple[int,
     return out
 
 
+# Words a title leaves lowercase ("Helmuth von Moltke on Strategy").
+_TITLE_SMALL = {"a", "an", "and", "the", "of", "on", "in", "at", "to", "for",
+                "from", "by", "with", "von", "van", "de", "du", "la", "le",
+                "der", "di", "da", "y", "et", "vs", "or", "nor", "but"}
+
+
+def _is_title(text: str) -> bool:
+    """Title Case, as a header is written: every word but the small ones
+    capitalised ("Hamlet", "The Mysterious Stranger", "Lucan, *The Civil War*
+    1.125-126"). A maxim or a list intro is sentence case ("Do what your enemy
+    least expects"), which is what keeps those from being mistaken for headers."""
+    words = [w.strip("*_,:;()[]\"'“”‘’") for w in text.split()]
+    words = [w for w in words if any(c.isalpha() for c in w)]
+    if not words:
+        return False
+    for n, w in enumerate(words):
+        if n and w.lower() in _TITLE_SMALL:
+            continue
+        first = next(c for c in w if c.isalpha())
+        if not first.isupper():
+            return False
+    return True
+
+
+_MD_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+
+
+def _visible(text: str) -> str:
+    """Text as read: `[An Essay on Criticism](https://…)` -> `An Essay on Criticism`."""
+    return _MD_LINK_RE.sub(r"\1", text)
+
+
 def _looks_like_category(text: str, has_children: bool, indent: int,
                          file_stem: str) -> bool:
     """Is this list item a grouping header rather than a quote?
@@ -311,14 +345,21 @@ def _looks_like_category(text: str, has_children: bool, indent: int,
     Deliberately CONSERVATIVE: Sean's requirement is that no saved quote is ever
     left out, so ambiguity resolves toward "this is a quote." A stray header in
     the rotation costs one skim; a dropped quote is invisible and permanent.
+
+    Detected STRUCTURALLY: a header has items nested under it. That signal is
+    trustworthy now that pages re-imported from OneNote carry their real outline,
+    and it can't misfire on a flat file, where nothing is ever deeper-indented.
+
+    NESTED HEADERS (2026-12-12). This used to fire only at the top level, so a
+    play under "Shakespeare" or a book under "Mark Twain" — "Hamlet", "The
+    Mysterious Stranger" — was indexed, linked and served as a quote of its own
+    ("Hamlet" was dealt on Dec 12). Below the top level a header must also be in
+    Title Case, because there a short parent with children is just as often a
+    maxim with its example nested under it (Maxims.md), which is a quote.
     """
-    # Detect grouping STRUCTURALLY rather than by a hardcoded file list. This
-    # used to be limited to three known files because the flat, port-damaged
-    # sources had no reliable nesting to read. Now that pages re-imported from
-    # OneNote carry their real outline, "has children" is trustworthy — and it
-    # can't misfire on a flat file, since nothing there is ever deeper-indented.
-    if not has_children or indent != 0:
+    if not has_children:
         return False
+    text = _visible(text)
     if len(text) > MAX_CATEGORY_CHARS:
         return False
     if any(q in text for q in _QUOTE_MARKS):
@@ -327,7 +368,82 @@ def _looks_like_category(text: str, has_children: bool, indent: int,
         return False            # attributed → it's a quote
     if text.rstrip().endswith((".", "!", "?", ":")):
         return False            # terminal punctuation → reads as a sentence
-    return True
+    return indent == 0 or _is_title(text)
+
+
+# An apostrophe inside a word ("Napoleon’s") is not a quotation mark.
+_REAL_QUOTE_RE = re.compile(r"[\"“”«»]|(?<![A-Za-z])[‘’]|[‘’](?![A-Za-z])")
+
+
+def _is_list_item(text: str) -> bool:
+    """A short bare item of a list ("Be pleasant", "Feel sorry for themselves"):
+    one line, unquoted, unattributed, not a full sentence. Alone it means
+    nothing; it belongs to the line that introduces the list."""
+    s = text.strip().strip("*_").strip()
+    return bool(s) and "\n" not in s and len(s) <= 70 \
+        and not _REAL_QUOTE_RE.search(s) and not _ATTRIB_RE.search(s) \
+        and not s.endswith((".", "!", "?"))
+
+
+def _is_note(text: str) -> bool:
+    """A one-line annotation under a quote — an example ("Charles XII at
+    Narva"), a translation, a source note, a reminder ("look this up").
+    Unquoted and unattributed, so it is Sean's own gloss, not a second quote.
+    Served alone it reads as a stray fragment; it belongs with its quote."""
+    s = text.strip().strip("*_").strip()
+    return bool(s) and "\n" not in s and len(s) <= 200 \
+        and not _REAL_QUOTE_RE.search(s) and not _ATTRIB_RE.search(s)
+
+
+def _merge_lists(blocks: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Fold a list back into the line that introduces it — ONE quote.
+
+    The parsers start a new quote at every list item, so "A simple recipe for
+    finding opportunities:" with "Be pleasant / Ask questions / Engage daily"
+    under it became four quotes, and "Engage daily" was served alone. Two shapes:
+
+      NESTED   — the items are indented under the intro (the recipe; the seven
+                 social processes of evil; a maxim with its example).
+      FLATTENED — the OneNote port lost the indent, so the items sit at the
+                 intro's own level (Unsuccessful people:, Things that keep
+                 talented people…:). Only an intro ending in ":" followed by at
+                 least two bare items is folded, so a run of genuine one-line
+                 quotes is never swallowed.
+
+    A Title Case parent is a header, not an intro (see _looks_like_category), and
+    is left alone. An attribution on the intro moves to the end, so the indexer
+    still reads the author off the last line.
+    """
+    out: list[tuple[int, str]] = []
+    i, n = 0, len(blocks)
+    while i < n:
+        indent, text = blocks[i]
+        j = i + 1
+        while j < n and blocks[j][0] > indent:
+            j += 1
+        kids = blocks[i + 1:j]
+        items: list[str] = []
+        if kids and not _looks_like_category(text, True, indent, "") \
+                and all(_is_list_item(k) or _is_note(k) for _, k in kids):
+            items = [k for _, k in kids]
+        elif not kids and text.strip().strip("*_").rstrip().endswith(":"):
+            k = i + 1
+            while k < n and blocks[k][0] == indent and _is_list_item(blocks[k][1]) \
+                    and not (k + 1 < n and blocks[k + 1][0] > indent):
+                k += 1
+            if k - (i + 1) >= 2:
+                items, j = [b for _, b in blocks[i + 1:k]], k
+        if not items:
+            out.append((indent, text))
+            i += 1
+            continue
+        head, author = _split_attrib(text)
+        merged = head + "".join(f"\n• {x.strip()}" for x in items)
+        if author:
+            merged += f"\n-{author}"
+        out.append((indent, merged))
+        i = j
+    return out
 
 
 def parse_file(path: Path, collection: str) -> tuple[list[dict], list[dict]]:
@@ -339,8 +455,9 @@ def parse_file(path: Path, collection: str) -> tuple[list[dict], list[dict]]:
 
     quotes, flagged = [], []
     topic_from_file = path.stem
-    current_subject: str | None = None
-    subject_indent = -1        # indent of the line that set current_subject
+    # Open headers, outermost first, as (indent, label). A stack because headers
+    # nest now ("Shakespeare" > "Hamlet").
+    subjects: list[tuple[int, str]] = []
 
     # Table-formatted collections (Sententiae Antiquae) carry Source / English /
     # original-language in one row and need their own reader — the generic block
@@ -358,28 +475,28 @@ def parse_file(path: Path, collection: str) -> tuple[list[dict], list[dict]]:
         return quotes, flagged
 
     blocks = _blocks_numbered(body) if _uses_numbered_convention(body) else _blocks(body)
-    blocks = _merge_orphan_attributions(blocks)
+    blocks = _merge_orphan_attributions(_merge_lists(blocks))
 
     for i, (indent, text) in enumerate(blocks):
         next_indent = blocks[i + 1][0] if i + 1 < len(blocks) else -1
         has_children = next_indent > indent
 
+        # A header covers only the items NESTED UNDER it: once the list returns
+        # to its level the grouping is over. Without this a subject persisted
+        # until the next one, so "7. John Ikenberry on Power" claimed the 38
+        # items that merely FOLLOWED it in Power.md, Napoleon included.
+        while subjects and indent <= subjects[-1][0]:
+            subjects.pop()
+
         if _looks_like_category(text, has_children, indent, path.stem):
-            current_subject = text.rstrip(":")
-            subject_indent = indent
+            # Visible text only: a URL inside the label would break the
+            # [[note#^id|label]] link the daily note builds from it.
+            subjects.append((indent, _visible(text).rstrip(":")))
             continue
 
-        # A subtopic covers only the items NESTED UNDER its category line. Once
-        # the list returns to the category's own level the grouping is over —
-        # those are siblings, not children. Without this the subject persisted
-        # until the next category, so "7. John Ikenberry on Power" claimed the
-        # 38 items that merely FOLLOWED it in Power.md, Napoleon included.
-        #
-        # A single `subject_indent` (rather than a stack) is sufficient only
-        # because _looks_like_category requires indent == 0, so categories never
-        # nest. If that ever changes, this must become a stack.
-        if current_subject is not None and indent <= subject_indent:
-            current_subject = None
+        # Label = the two innermost headers: "Shakespeare › Hamlet", not just
+        # "Hamlet" (which play?) nor a full path that crowds the link.
+        current_subject = " › ".join(label for _, label in subjects[-2:]) or None
 
         clean, author = _split_attrib(text)
         entry = {
@@ -404,8 +521,16 @@ def parse_file(path: Path, collection: str) -> tuple[list[dict], list[dict]]:
         stripped = clean.strip()
         # Markdown artifacts from the OneNote export (escaped bold/rule markers
         # like \*\* or \*\*\*) carry no text at all — pure noise, never quotes.
-        is_artifact = bool(stripped) and not re.search(r"[A-Za-zΑ-Ωα-ωА-Яа-я0-9]", stripped)
+        # Leading list numbers don't count as text: "1. \\" is debris.
+        core = re.sub(r"^(?:\d+[.)]\s*)+", "", stripped)
+        is_artifact = bool(stripped) and not re.search(r"[A-Za-zΑ-Ωα-ωА-Яа-я0-9]", core)
         is_header = stripped.rstrip(":").lower() in _SECTION_WORDS or stripped == ""
+        # "*Sean, 2026-04-26 — via _inbox*": the footer the inbox pipeline wrote
+        # under quotes it filed in April 2026 — provenance, not a quote.
+        if _CAPTURE_STAMP_RE.match(stripped):
+            entry["reason"] = "capture stamp"
+            flagged.append(entry)
+            continue
         if is_artifact:
             entry["reason"] = "markdown artifact (no text)"
             flagged.append(entry)

@@ -54,6 +54,9 @@ def save_ledger(ledger: dict) -> None:
                            encoding="utf-8")
 
 
+UNSERVED = {"citation", "commentary"}
+
+
 def pick(quotes: list[dict], ledger: dict, count: int,
          for_date: str | None = None) -> tuple[list[dict], dict]:
     """Deal `count` quotes not yet shown this cycle; reshuffle when exhausted.
@@ -70,6 +73,10 @@ def pick(quotes: list[dict], ledger: dict, count: int,
         if same:
             return same, ledger
 
+    # Bare scripture references ("1 Jn 3:1-2") and notes about a quote ("See
+    # above link…") are kept in the index but are not quotes, so they are never
+    # dealt. Headers never reach the index at all (quotes_index.py).
+    quotes = [q for q in quotes if q.get("quality", "ok") not in UNSERVED]
     shown = set(ledger.get("shown", []))
     pool = [q for q in quotes if q["id"] not in shown]
 

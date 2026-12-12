@@ -60,6 +60,13 @@ BACKUP = Path.home() / "scripts" / f"quotes-blockid-backup-{date.today().isoform
 
 _NUM_RE = re.compile(r"^\s*\d+[.)]\s+")          # same convention as quotes_index
 _BLOCKID_RE = re.compile(r"\s\^[A-Za-z0-9-]+\s*$")
+_BULLET_RE = re.compile(r"^[-*+•]\s+")
+# The markers this script writes: a quote id, 12 hex digits. Anything else
+# (a block id Sean made himself) is never touched.
+_OWN_MARKER_RE = re.compile(r"[ \t]+\^([0-9a-f]{12})[ \t]*$")
+# Pruning trusts the index to be complete; a broken build that indexed only a
+# handful of quotes must not strip the markers of everything else.
+_MIN_INDEX_FOR_PRUNE = 1000
 
 
 def _dir_for(collection: str) -> Path:
@@ -98,6 +105,9 @@ def _key(s: str) -> str:
     # and stamp the wrong one. This is what makes the script safely idempotent.
     s = _BLOCKID_RE.sub("", s)
     s = _NUM_RE.sub("", s.strip())
+    # A list folded into one quote (quotes_index._merge_lists) carries its items
+    # as "• item"; the source has "3. item" or "- item". Strip both sides alike.
+    s = _BULLET_RE.sub("", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -173,6 +183,10 @@ def place(lines: list[str], quotes: list[dict]) -> tuple[dict[int, str], list[di
     return assigned, unplaced
 
 
+def q_text(qs: list[dict], qid: str) -> str:
+    return next((q["text"][:70] for q in qs if q["id"] == qid), qid)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="write the markers")
@@ -189,7 +203,11 @@ def main() -> None:
             continue
         by_file.setdefault((q["collection"], q["file"]), []).append(q)
 
-    tot_placed = tot_unplaced = tot_existing = files_changed = 0
+    tot_placed = tot_unplaced = tot_existing = files_changed = tot_pruned = 0
+    valid_ids = {q["id"] for q in quotes}
+    prune = len(valid_ids) >= _MIN_INDEX_FOR_PRUNE
+    if not prune:
+        print(f"  ! index has only {len(valid_ids)} quotes — not pruning stale markers")
     placed_map: dict[str, str] = {}
     problems: list[str] = []
 
@@ -200,14 +218,35 @@ def main() -> None:
             tot_unplaced += len(qs)
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
+        # PRUNE FIRST. A marker whose id is no longer in the index belongs to a
+        # line that stopped being a quote — a header ("Hamlet"), or one item of
+        # a list now folded into a single quote — or to a quote whose text was
+        # edited. Left in place it (a) makes a header look indexed and (b) sits
+        # on the line a merged quote now ends on, where the "already stamped"
+        # check below would keep the stale id and the daily link would dangle.
+        pruned = 0
+        if prune:
+            for i, line in enumerate(lines):
+                m = _OWN_MARKER_RE.search(line)
+                if m and m.group(1) not in valid_ids:
+                    lines[i] = line[:m.start()]
+                    pruned += 1
+        tot_pruned += pruned
         assigned, unplaced = place(lines, qs)
 
         new_lines = list(lines)
-        changed = 0
-        for i, qid in assigned.items():
-            if _BLOCKID_RE.search(new_lines[i]):
+        changed = pruned
+        for i, qid in list(assigned.items()):
+            m = _OWN_MARKER_RE.search(new_lines[i])
+            if m and m.group(1) == qid:
                 tot_existing += 1
                 continue                      # idempotent: already stamped
+            if _BLOCKID_RE.search(new_lines[i]):
+                # Another quote's marker (or one of Sean's own) holds this line.
+                problems.append(f"{fname}: line {i+1} already marked — {q_text(qs, qid)!r}")
+                del assigned[i]
+                unplaced.append({"id": qid, "text": q_text(qs, qid)})
+                continue
             new_lines[i] = new_lines[i].rstrip() + f" ^{qid}"
             changed += 1
 
@@ -218,7 +257,10 @@ def main() -> None:
         status = f"{len(assigned)}/{len(qs)} placed"
         if unplaced:
             status += f", {len(unplaced)} UNPLACED"
-        print(f"  {fname:<34} {status}{'  (+%d markers)' % changed if changed else ''}")
+        if pruned:
+            status += f"  (-{pruned} stale)"
+        added = changed - pruned
+        print(f"  {fname:<34} {status}{'  (+%d markers)' % added if added else ''}")
         for q in unplaced[:2]:
             problems.append(f"{fname}: unplaced — {q['text'][:70]!r}")
 
@@ -239,7 +281,8 @@ def main() -> None:
     total = tot_placed + tot_unplaced
     pct = (tot_placed / total * 100) if total else 0
     print(f"\nplaced {tot_placed}/{total} ({pct:.1f}%)"
-          f" · already stamped {tot_existing} · unplaced {tot_unplaced}")
+          f" · already stamped {tot_existing} · unplaced {tot_unplaced}"
+          f" · stale markers removed {tot_pruned}")
     if problems:
         print("\nproblems (first 12):")
         for p in problems[:12]:
