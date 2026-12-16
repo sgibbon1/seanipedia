@@ -111,6 +111,14 @@ def _key(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+_QUOTE_MARKS = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
+
+
+def _loose(s: str) -> str:
+    """Case- and quote-mark-insensitive key, used only to find a quote's copies."""
+    return s.translate(_QUOTE_MARKS).casefold()
+
+
 _ATTRIB_TAIL_RE = re.compile(r"^\s*[-–—]\s*\S")
 
 
@@ -175,9 +183,31 @@ def place(lines: list[str], quotes: list[dict]) -> tuple[dict[int, str], list[di
                 if i not in assigned and _matches(keys[i], want):
                     hit = i
                     break
+        if hit is None and q.get("_copy"):
+            # A copy is a near-duplicate by the INDEX's looser rule (case and
+            # curly-vs-straight quotes ignored), so "…choose Socialism" on one
+            # page and "…choose socialism" on another share an id. Matching the
+            # copy needs that same looseness; primaries keep the strict match.
+            loose_want = _loose(want)
+            for i in range(body_start, len(lines)):
+                if i not in assigned and _matches(_loose(keys[i]), loose_want):
+                    hit = i
+                    break
         if hit is None:
             unplaced.append(q)
             continue
+        # The quote text may end on the line BEFORE its attribution ("“…”" then
+        # "   —Vladimir Nabokov"). Obsidian only honours a ^id at the END of a
+        # paragraph, so a marker on the quote line would be dead; it belongs on
+        # the attribution line that closes the block. Skipped when the hit line
+        # already carries a marker, so earlier placements are never moved (which
+        # would leave the same id twice in one page).
+        nxt = hit + 1
+        if (nxt < len(lines) and nxt not in assigned
+                and not _BLOCKID_RE.search(lines[hit])
+                and lines[nxt][:1] in (" ", "\t")
+                and _ATTRIB_TAIL_RE.match(lines[nxt]) and len(lines[nxt].strip()) < 120):
+            hit = nxt
         assigned[hit] = q["id"]
         cursor = hit + 1
     return assigned, unplaced
@@ -202,6 +232,21 @@ def main() -> None:
         if args.file and q["file"] != args.file:
             continue
         by_file.setdefault((q["collection"], q["file"]), []).append(q)
+    # COPIES. The index merges a quote saved on several pages into one entry
+    # (first occurrence wins, the rest listed in also_in). Without this, only
+    # the first copy got a marker and the others looked unindexed. Every copy
+    # now carries the SAME id — legal, since Obsidian block ids are per-page and
+    # a link names the page. Copies go AFTER each page's own quotes so the
+    # document-order scan in place() is undisturbed (its full-file fallback
+    # finds them); they're flagged so the daily link keeps the first copy.
+    for q in quotes:
+        for other in q.get("also_in") or []:
+            if args.file and other != args.file:
+                continue
+            coll = "lifetime" if (LIFETIME_DIR / other).exists() else "archive"
+            if (coll, other) == (q["collection"], q["file"]):
+                continue                      # duplicated within one page
+            by_file.setdefault((coll, other), []).append({**q, "_copy": True})
 
     tot_placed = tot_unplaced = tot_existing = files_changed = tot_pruned = 0
     valid_ids = {q["id"] for q in quotes}
@@ -250,8 +295,10 @@ def main() -> None:
             new_lines[i] = new_lines[i].rstrip() + f" ^{qid}"
             changed += 1
 
+        copies = {q["id"] for q in qs if q.get("_copy")}
         for _i, _qid in assigned.items():
-            placed_map[_qid] = _note_path(coll, fname)
+            if _qid not in copies:            # link target stays the first copy
+                placed_map[_qid] = _note_path(coll, fname)
         tot_placed += len(assigned)
         tot_unplaced += len(unplaced)
         status = f"{len(assigned)}/{len(qs)} placed"
