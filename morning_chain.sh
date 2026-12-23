@@ -144,6 +144,17 @@ if [ $spine_ok -eq 1 ]; then
     step daily-generate "$SEANIPEDIA/daily.py" 2 --generate || { failed=1; spine_ok=0; say "generate failed — not briefing"; }
 fi
 
+# 2b. perst — what the overnight Perst run did → ## Perst Overnight. The Perst
+#     task finishes before parse deletes yesterday's note, so it can't write here
+#     itself. Not a step(): it should refresh on every trigger, takes a second,
+#     and must never fail the chain.
+PERST_DIGEST="$AI_CODE/perst/scripts/today_digest.py"
+if [ "$DRY" = "1" ]; then
+    say "would RUN  perst digest"
+elif [ "$(note_state)" = "today" ]; then
+    /usr/bin/python3 "$PERST_DIGEST" || say "perst digest failed (non-fatal)"
+fi
+
 # 3. jobs — independent of the spine (it scrapes and updates the Sheet even with
 #    no note to inject into), so attempt it regardless.
 step natsec-jobs "$AI_CODE/natsec_jobs/run_daily.sh" 2 || failed=1
