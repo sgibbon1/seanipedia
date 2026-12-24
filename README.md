@@ -130,7 +130,7 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
            ## <year>   YYYYMMDD   Study/     YYYYMMDD   tions/     YYYYMMDD
            block                  YYYYMMDD              YYYYMMDD
              │
-             └──► _words.md   (Words entries marked "(new)")
+             └──► _words.md   (Words entries not already on the page)
 
   ## Daily Intelligence Brief ──► archive/Daily Intelligence Brief/YYYYMMDD.md
                                   (full brief incl. run report; NOT _outbox —
@@ -400,5 +400,5 @@ VAULT_TODAY_PATH=/abs/path/to/vault/_inbox/Today.md
 - **`__wiki/` pages are living documents** — synthesized knowledge rewritten weekly by `weekly_report.py`. Not append-only logs.
 - **Reflections are verbatim** — `_outbox/Reflections/` content is never synthesized or paraphrased, only cleaned up and appended.
 - **Email "For Notes"** — send from any address listed in your `SENDER_ADDRS` (see **Setup**) with subject `For Notes: <topic>`.
-- **`_words.md`** — running vocabulary list. Mark an entry in the daily `## Words` section with `(new)` to append it automatically.
+- **`_words.md`** — running vocabulary list. Any `word: definition` entry in the daily `## Words` section is appended automatically if its headword isn't already on the page (indented senses come along; the served review word is skipped because it's already there). No label is needed; `(new)` still works to force an entry in, such as a second sense of an existing word. Lines that aren't filed are named in the parse log.
 - **🟢 API spend** — `daily_brief_v2.py` (routing, per-topic synthesis, compression, citation repair, event extraction) and `weekly_report.py` (wiki synthesis + report). `daily.py`, `email_scan.py` and the quote scripts are local.

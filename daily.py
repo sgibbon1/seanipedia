@@ -30,6 +30,7 @@ import re
 import sqlite3
 import subprocess
 import time
+import unicodedata
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -604,29 +605,98 @@ def _extract_new_quotes(quotes_text: str) -> str:
         out.append(re.sub(r"\s*\(new\)", "", line, flags=re.IGNORECASE).rstrip())
     return "\n".join(out).strip()
 
-def _append_new_words(words_text: str, today: date) -> None:
-    """Append words marked '(new)' to _words.md with continuing numbering.
+# "Label: text" lines that sit under ## Words but aren't vocabulary: capture
+# metadata (it leaked into 04-23) and notes about the entry above them.
+_NOT_WORDS = {"author", "date", "topichint", "topic", "tags", "source",
+              "note", "notes", "example", "examples", "see", "see also",
+              "related", "compare", "etymology", "synonyms", "antonyms",
+              "characteristics"}
+_WORD_TAG = re.compile(r"\s*\(new\):?\s*", re.IGNORECASE)
 
-    Mark a word entry as new by including '(new)' anywhere in the line, e.g.:
-      **Sop**: A thing given as a concession of little value. (new)
+
+def _clean_word_line(line: str) -> str:
+    """Drop the '(new)' tag and any bullet or number; keep all other markup."""
+    line = _WORD_TAG.sub(" ", line).strip()
+    # Require a space after the dot/paren so a real value like "1.5x" survives.
+    return re.sub(r"^(?:[-*+]\s+)?(?:\d+[.)]\s+)?", "", line).strip()
+
+
+def _word_key(line: str):
+    """The headword of a 'word: definition' line, for comparison; else None.
+
+    Diacritics are KEPT (NFC only): pula and pulă are different words. The
+    length cap keeps a sentence that merely contains a colon from counting.
     """
-    new_entries = []
+    if "via _inbox" in line:   # a capture stamp: "*Sean, 2026-04-23 — via _inbox*"
+        return None
+    # The colon can't be followed by a digit or slash: "Is 36:6", "https://"
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", _clean_word_line(line))
+    text = unicodedata.normalize("NFC", re.sub(r"[*_]", "", text)).replace("’", "'")
+    m = re.match(r"(.+?)\s*(?::(?![/\d])|\s[–—]\s)", text)
+    if not m:
+        return None
+    # "Palaver (n.)" → "palaver"; "mantis(s)a" has no space, so it stays whole.
+    head = re.sub(r"\s+\(.*$", "", m.group(1)).strip(" \"“”.").casefold()
+    if (not re.search(r"[^\W\d_]", head) or head[0].isdigit()
+            or len(head.split()) > 8 or head in _NOT_WORDS):
+        return None
+    return head
+
+
+def _append_new_words(words_text: str, today: date) -> None:
+    """Append entries whose headword isn't in _words.md yet, numbered on.
+
+    No label needed. This used to require "(new)", which silently dropped every
+    word Sean forgot to tag (12 found on 2026-12-24) — the same trap quotes had.
+    The day's served review word also sits in this section; it is skipped
+    because its headword is already on the page.
+
+    "(new)" still works, as an override: it files an entry even when the
+    headword exists (a second sense) or the line isn't "word: definition".
+    Indented lines (numbered senses) travel with the entry above them.
+    """
+    WORDS_FILE.touch()
+    existing = WORDS_FILE.read_text(encoding="utf-8").rstrip()
+    page   = [l for l in existing.splitlines() if l.strip()]
+    # ~70 old entries are a bare "**Belie**" with the definition on later lines,
+    # so a page line with no colon is retried as if it had one.
+    keys   = {k for k in (_word_key(l) or _word_key(l + ":") for l in page) if k}
+    bodies = {_clean_word_line(l) for l in page}   # catches headless entries
+
+    blocks: list[list[str]] = []
     for line in words_text.splitlines():
-        if "(new)" in line.lower():
-            cleaned = re.sub(r"\(new\)", "", line, flags=re.IGNORECASE).strip()
-            # Drop any leading enumeration the source line carried (e.g. "714. "),
-            # so we don't double up like "962. 714. word" — _words.md supplies its
-            # own running number below. Require a space after the dot/paren so we
-            # don't clip a real value like a "1.5x" entry that has no space.
-            cleaned = re.sub(r"^\d+[.)]\s+", "", cleaned).strip()
-            if cleaned:
-                new_entries.append(cleaned)
+        if not line.strip() or line.strip() == "---":
+            continue
+        if line[0] in " \t" and blocks:
+            blocks[-1].append(line)
+        else:
+            blocks.append([line])
+
+    new_entries = []
+    for block in blocks:
+        tagged = any("(new)" in l.lower() for l in block)
+        first  = _clean_word_line(block[0])
+        key    = _word_key(block[0])
+        if key is None and len(block) > 1:
+            # "belie" on its own line with its senses indented beneath it
+            key = _word_key(first + ":")
+        if not first or first in bodies:
+            continue
+        if not tagged and key is None:
+            # Never drop silently: the log says what was left out.
+            print(f"  Words: not filed (no 'word: definition'): {first[:70]}")
+            continue
+        if not tagged and key in keys:
+            continue
+        new_entries.append("\n".join(
+            [first] + [_WORD_TAG.sub(" ", l) if "(new)" in l.lower() else l
+                       for l in block[1:]]))
+        bodies.add(first)
+        if key:
+            keys.add(key)
 
     if not new_entries:
         return
-
-    WORDS_FILE.touch()
-    existing = WORDS_FILE.read_text(encoding="utf-8").rstrip()
 
     # Find current highest word number
     nums = re.findall(r"^\d+\.", existing, re.MULTILINE)
@@ -727,7 +797,7 @@ def parse(today: date, allow_today: bool = False):
             print(f"  Journal: {journal_path.name} (years: {years})")
 
         words_text = journal_sections.get("words", "")
-        if words_text and "(new)" in words_text.lower():
+        if words_text.strip():
             _append_new_words(words_text, note_date)
     else:
         print("  No journal content — skipping.")
@@ -739,9 +809,9 @@ def parse(today: date, allow_today: bool = False):
     # which then get re-indexed and resurface again — a feedback loop that also
     # corrupts the record of what was actually captured when. The split is
     # POSITIONAL: everything above the "*From the archive*" divider is Sean's own
-    # and gets routed out; the divider and everything below it stays put. (## Words
-    # still uses the "(new)" marker — quotes dropped it because an untagged quote
-    # was being silently discarded.)
+    # and gets routed out; the divider and everything below it stays put. (Neither
+    # quotes nor ## Words need a "(new)" marker any more — untagged entries were
+    # being silently discarded.)
     quotes_body = sections.get("Quotes", "")
     new_quotes = _extract_new_quotes(quotes_body)
     # _has_content, not a bare truthiness test: a Quotes section Sean left empty
