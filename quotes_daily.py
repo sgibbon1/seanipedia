@@ -137,7 +137,7 @@ def format_quote(q: dict, blockids: dict[str, str] | None = None) -> str:
             pass
     if note and label:
         # Alias keeps the display text short — the path is long and Greek.
-        tail.append(f"[[{note}#^{q['id']}|{label}]]")
+        tail.append(f"[[{note}|{label}]]")
     elif label:
         tail.append(f"*{label}*")
     if tail:

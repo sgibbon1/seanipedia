@@ -52,7 +52,7 @@ load_dotenv(dotenv_path=_LOCAL_ENV if _LOCAL_ENV.exists() else HERE / ".env",
 
 VAULT = Path(os.environ.get("VAULT_PATH", "./vault"))
 INDEX_PATH = HERE / "quotes_index.json"
-# id -> vault-relative note path, for quotes_daily.py to link against.
+# id -> complete link target (note path plus #^id), for quotes_daily.py.
 MAP_PATH = HERE / "quotes_blockids.json"
 LIFETIME_DIR = VAULT / "_sources" / "Τά εἰς ἑαυτόν" / "Quotes"
 ARCHIVE_DIR = VAULT / "archive" / "Quotes"
@@ -63,7 +63,9 @@ _BLOCKID_RE = re.compile(r"\s\^[A-Za-z0-9-]+\s*$")
 _BULLET_RE = re.compile(r"^[-*+•]\s+")
 # The markers this script writes: a quote id, 12 hex digits. Anything else
 # (a block id Sean made himself) is never touched.
-_OWN_MARKER_RE = re.compile(r"[ \t]+\^([0-9a-f]{12})[ \t]*$")
+# The space before it is optional: hand-editing a line can swallow it
+# ("…his lessons^357d6416dd2f"), which leaked the id into the quote's text.
+_OWN_MARKER_RE = re.compile(r"[ \t]*\^([0-9a-f]{12})[ \t]*$")
 # Pruning trusts the index to be complete; a broken build that indexed only a
 # handful of quotes must not strip the markers of everything else.
 _MIN_INDEX_FOR_PRUNE = 1000
@@ -103,7 +105,7 @@ def _key(s: str) -> str:
     # Strip any marker ALREADY on the line, or a stamped line stops matching its
     # own quote on a re-run — which would send the tool hunting for another line
     # and stamp the wrong one. This is what makes the script safely idempotent.
-    s = _BLOCKID_RE.sub("", s)
+    s = _OWN_MARKER_RE.sub("", _BLOCKID_RE.sub("", s))
     s = _NUM_RE.sub("", s.strip())
     # A list folded into one quote (quotes_index._merge_lists) carries its items
     # as "• item"; the source has "3. item" or "- item". Strip both sides alike.
@@ -140,6 +142,51 @@ def _matches(line_key: str, want: str) -> bool:
     return False
 
 
+# "- item" / "3. item". Group 1 = indent, 2 = number (None for a bullet).
+_LIST_ITEM_RE = re.compile(r"^([ \t]*)(?:(\d+)[.)]|[-*+])[ \t]+")
+
+
+def _is_row(line: str) -> bool:
+    return line.lstrip().startswith("|")
+
+
+def block_ends(lines: list[str]) -> list[int]:
+    """For each line, the last line of the Markdown block Obsidian puts it in.
+
+    Obsidian honours ONE ^id per block, on the block's last line; any other id
+    in the block is dead and its link opens the top of the page. Two shapes
+    here put several quotes in one block (found 2026-12-28: 94 dead ids):
+      - a table (Sententiae Antiquae): all its rows are one block
+      - "6. Fear" followed by an indented "7. …": Markdown only lets a nested
+        list interrupt a paragraph if it starts at 1, so 7, 8, 9… are read as
+        more of item 6's paragraph.
+    """
+    ends = list(range(len(lines)))
+    start = None        # first line of the open block
+    content = 0         # column where the open item's text begins
+    table = False
+    for i, line in enumerate(lines):
+        if not line.strip() or line.startswith("#"):
+            start = None
+            continue
+        if _is_row(line) != table:
+            start = None
+        table = _is_row(line)
+        if start is not None and not table:
+            m = _LIST_ITEM_RE.match(line)
+            if m:
+                indent = len(m.group(1).expandtabs(4))
+                if not (indent >= content and m.group(2) not in (None, "1")):
+                    start = None        # a real new item
+        if start is None:
+            start = i
+            m = _LIST_ITEM_RE.match(line)
+            content = len(m.group(0).expandtabs(4)) if m else 0
+        for j in range(start, i + 1):
+            ends[j] = i
+    return ends
+
+
 def place(lines: list[str], quotes: list[dict]) -> tuple[dict[int, str], list[dict]]:
     """Map file-line-index -> quote id, plus the quotes that couldn't be placed.
 
@@ -150,6 +197,7 @@ def place(lines: list[str], quotes: list[dict]) -> tuple[dict[int, str], list[di
     assigned: dict[int, str] = {}
     unplaced: list[dict] = []
     keys = [_key(l) for l in lines]
+    ends = block_ends(lines)
     # NEVER stamp inside YAML frontmatter. quotes_index parses the body AFTER
     # frontmatter is stripped, so its line numbering and ours disagree there —
     # and a fallback scan once appended a marker to the opening `---`, which
@@ -194,18 +242,30 @@ def place(lines: list[str], quotes: list[dict]) -> tuple[dict[int, str], list[di
                     hit = i
                     break
         if hit is None:
+            # A table row holds the whole quote on one line, so any long line of
+            # it identifies the row. Needed when the LAST line is too short to
+            # trust ("-Seneca the Younger", "ubi uber, ibi tuber"). Must be the
+            # only matching row — never guess.
+            for part in map(_key, q["text"].splitlines()):
+                rows = [i for i in range(body_start, len(lines))
+                        if i not in assigned and _is_row(lines[i])
+                        and len(part) >= _MIN_CONTAINMENT and part in keys[i]]
+                if len(rows) == 1:
+                    hit = rows[0]
+                    break
+        if hit is None:
             unplaced.append(q)
             continue
         # The quote text may end on the line BEFORE its attribution ("“…”" then
-        # "   —Vladimir Nabokov"). Obsidian only honours a ^id at the END of a
-        # paragraph, so a marker on the quote line would be dead; it belongs on
-        # the attribution line that closes the block. Skipped when the hit line
-        # already carries a marker, so earlier placements are never moved (which
-        # would leave the same id twice in one page).
+        # "-James Clear"). An id only works on the block's last line, so it
+        # belongs on the attribution. An id already sitting on the quote line is
+        # moved (main() clears the old spot), unless it's someone else's.
         nxt = hit + 1
-        if (nxt < len(lines) and nxt not in assigned
-                and not _BLOCKID_RE.search(lines[hit])
-                and lines[nxt][:1] in (" ", "\t")
+        held = _BLOCKID_RE.search(lines[hit])
+        own = _OWN_MARKER_RE.search(lines[hit])
+        if (nxt < len(lines) and nxt not in assigned and ends[hit] == nxt
+                and (not held or (own and own.group(1) == q["id"]))
+                and not _LIST_ITEM_RE.match(lines[nxt])
                 and _ATTRIB_TAIL_RE.match(lines[nxt]) and len(lines[nxt].strip()) < 120):
             hit = nxt
         assigned[hit] = q["id"]
@@ -293,12 +353,25 @@ def main() -> None:
                 unplaced.append({"id": qid, "text": q_text(qs, qid)})
                 continue
             new_lines[i] = new_lines[i].rstrip() + f" ^{qid}"
+            prev = _OWN_MARKER_RE.search(new_lines[i - 1]) if i else None
+            if prev and prev.group(1) == qid:      # moved down to the attribution
+                new_lines[i - 1] = new_lines[i - 1][:prev.start()]
             changed += 1
 
         copies = {q["id"] for q in qs if q.get("_copy")}
+        note = _note_path(coll, fname)
+        ends = block_ends(new_lines)
         for _i, _qid in assigned.items():
-            if _qid not in copies:            # link target stays the first copy
-                placed_map[_qid] = _note_path(coll, fname)
+            if _qid in copies:                # link target stays the first copy
+                continue
+            # Link to the one id Obsidian honours in this block: the quote's own
+            # or, inside a table or run-on list, the last one in that block (it
+            # highlights the whole block, so the quote is on screen).
+            m = _OWN_MARKER_RE.search(new_lines[ends[_i]])
+            placed_map[_qid] = f"{note}#^{m.group(1)}" if m else note
+        for q in unplaced:                    # no id: at least open the page
+            if q["id"] not in copies:
+                placed_map.setdefault(q["id"], note)
         tot_placed += len(assigned)
         tot_unplaced += len(unplaced)
         status = f"{len(assigned)}/{len(qs)} placed"
@@ -317,9 +390,8 @@ def main() -> None:
             path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
             files_changed += 1
 
-    # Record what was ACTUALLY stamped, so quotes_daily.py only emits a block
-    # link for quotes that really carry a marker — an unplaced quote gets a
-    # plain file link rather than a dead `#^id` anchor.
+    # Record the link target for each quote. A quote without a working id gets
+    # a plain link to its page rather than a dead `#^id` anchor.
     if args.apply and not args.file:
         MAP_PATH.write_text(json.dumps(placed_map, ensure_ascii=False, indent=1),
                             encoding="utf-8")

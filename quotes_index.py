@@ -71,7 +71,9 @@ def _strip_frontmatter(text: str) -> str:
 # quote's content hash — which is its identity — silently re-keying the whole
 # ledger and (measured) collapsing 1,334 quotes to 1,267 as re-hashed entries
 # collided. Strip them before any parsing happens.
-_BLOCKID_MARK_RE = re.compile(r"[ \t]+\^[A-Za-z0-9-]+[ \t]*$", re.MULTILINE)
+_BLOCKID_MARK_RE = re.compile(
+    # our own 12-hex ids even if an edit swallowed the space before them
+    r"(?:[ \t]+\^[A-Za-z0-9-]+|\^[0-9a-f]{12})[ \t]*$", re.MULTILINE)
 
 
 def _strip_block_ids(text: str) -> str:
