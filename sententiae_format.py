@@ -47,6 +47,28 @@ def _is_greek(line: str) -> bool:
     return bool(letters) and sum(bool(_GREEK.match(c)) for c in letters) > len(letters) / 2
 
 
+# Everyday words that are not also common Latin words ("in", "a", "me", "at",
+# "is", "his", "an" and "dies" are, so they must not be listed here).
+_ENGLISH = set("""the and of to that this it was were are be been have has had not with
+for from by as you your my i we our they their he she him her what when which who how
+why if but so because about would could should will can just only more than then there
+these those don't it's i'm""".split())
+
+
+def _is_english(lines: list[str]) -> bool:
+    """True for Sean's own comment, which must not be italicised as the original.
+
+    Since 2027 this section holds notes on modern books, where the lines after a
+    quoted passage are his remarks. Everyday words make up a large share of any
+    English sentence and almost none of a Latin one; a single stray match isn't
+    enough, so a short Latin line is safe.
+    """
+    words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?",
+                       " ".join(lines).lower().replace("’", "'"))
+    hits = sum(w in _ENGLISH for w in words)
+    return hits >= 1 and hits / len(words) >= 0.15
+
+
 def _join(lines: list[str]) -> str:
     return " ".join(l.strip() for l in lines if l.strip())
 
@@ -96,6 +118,11 @@ def _format_entry(lines: list[str]) -> tuple[str, list[str]] | None:
         original.append(l)
     if not original:
         return None
+    if _is_english(original):
+        # No original, just a comment: lay out the passage, leave the comment be.
+        text = (f"{_bold(_join(lines[:start]))}\n\n"
+                f"> {_join(lines[start:end + 1])}")
+        return text, rest
     leftover = rest[len(original):]
     text = (f"{_bold(_join(lines[:start]))}\n\n"
             f"> {_join(lines[start:end + 1])}\n\n"
@@ -103,11 +130,24 @@ def _format_entry(lines: list[str]) -> tuple[str, list[str]] | None:
     return text, leftover
 
 
+def _is_formatted(para: str) -> bool:
+    """Already in the display layout: a re-parse, or a Meditations entry that
+    meditations_greek laid out just before this ran. Judged per paragraph, so
+    one finished entry doesn't stop the day's other passages being formatted."""
+    p = para.strip()
+    return p.startswith(("**", ">")) or bool(re.fullmatch(r"\*[^*\n].*\*", p))
+
+
+def _is_whole_entry(para: str) -> bool:
+    lines = [l for l in para.splitlines() if l.strip()]
+    return not _OPEN_QUOTE.match(lines[0]) and _format_entry(lines) is not None
+
+
 def format_sententiae(body: str) -> str:
     """Return `body` in the display layout, or unchanged if it doesn't fit."""
     body = body.strip()
-    if not body or body.startswith("**") or re.search(r"^> ", body, re.MULTILINE):
-        return body     # empty, or already formatted (e.g. a re-parse)
+    if not body:
+        return body
     # Blank-line-separated paragraphs. A day can hold two passages (a second
     # citation after a blank line), and a translation can itself contain blank
     # lines, so paragraphs are consumed greedily: each passage takes as many as
@@ -117,8 +157,15 @@ def format_sententiae(body: str) -> str:
     i = 0
     while i < len(paras):
         done = None
+        if _is_formatted(paras[i]):
+            out.append(paras[i].strip()); i += 1
+            continue
         # Try the shortest run of paragraphs that forms a whole passage.
         for j in range(i + 1, min(i + 4, len(paras)) + 1):
+            # Don't reach into a neighbour that stands on its own, or a comment
+            # paragraph would be swallowed into the next passage's citation.
+            if j > i + 1 and (_is_formatted(paras[j - 1]) or _is_whole_entry(paras[j - 1])):
+                break
             lines = [l for p in paras[i:j] for l in p.splitlines() if l.strip()]
             res = _format_entry(lines)
             if res and not res[1]:

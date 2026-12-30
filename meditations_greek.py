@@ -1,4 +1,5 @@
-"""Attach the original Greek to Marcus Aurelius quotes in A Calendar of Wisdom.
+"""Attach the original Greek to Marcus Aurelius quotes in the daily journal
+(A Calendar of Wisdom, and since 2027 Sententiae Antiquae).
 
 WHY THIS EXISTS
 ---------------
@@ -185,6 +186,16 @@ def _format_entry(lines: list[str]) -> str | None:
         return None
     book, chapter, sub = int(m.group(1)), int(m.group(2)), m.group(3)
     body = lines[1:]
+    if any(re.match(r"\s*(?:[-*+]|\d+[.)])\s", l) for l in body):
+        return None      # a list of notes, not a passage: leave it as written
+    # A comment typed straight after a quoted passage isn't part of the quote.
+    comment: list[str] = []
+    if _OPEN_QUOTE.match(body[0]):
+        end = next((i for i, l in enumerate(body) if re.search(r"[”\"][.,;:!?]*$", l)), None)
+        if end is not None:
+            after = next((i for i in range(end + 1, len(body)) if not _is_greek(body[i])),
+                         len(body))
+            body, comment = body[:after], body[after:]
     split = next((i for i, l in enumerate(body) if _is_greek(l)), len(body))
     english, greek = " ".join(l.strip() for l in body[:split]), \
                      " ".join(l.strip() for l in body[split:])
@@ -201,6 +212,8 @@ def _format_entry(lines: list[str]) -> str | None:
     if greek:
         greek = greek.strip("*_ ")
         out += f"\n\n*{greek}*"
+    if comment:
+        out += "\n\n" + "\n".join(comment)
     return out
 
 

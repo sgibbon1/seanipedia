@@ -1,0 +1,317 @@
+# word | definition | origin   (one per line; dealt once each, skipping any already in _words.md)
+absquatulate | to leave abruptly; to decamp | mock-Latin American coinage, 1830s
+accidie | spiritual sloth or listlessness; acedia | Greek *akēdia*, "lack of care"
+adumbrate | to sketch in outline; to foreshadow | Latin *umbra*, "shadow"
+afflatus | a sudden rush of creative inspiration | Latin *afflare*, "to breathe upon"
+agnotology | the study of culturally produced ignorance and doubt | Greek *agnōsis*, "not knowing"
+aleatory | depending on chance | Latin *alea*, "dice game"
+amanuensis | one who takes dictation or copies manuscripts | Latin *a manu*, "by hand"
+anfractuous | winding, full of twists and intricate turnings | Latin *anfractus*, "a bending"
+anodyne | unlikely to offend, bland; also, a painkiller | Greek *anōdynos*, "without pain"
+antinomian | rejecting the binding force of moral or established law | Greek *anti* + *nomos*, "law"
+apodictic | clearly established; beyond dispute | Greek *apodeiktikos*, "demonstrative"
+apotropaic | intended to ward off evil | Greek *apotrepein*, "to turn away"
+appanage | a perquisite that comes with rank; land granted to a younger son | medieval Latin *appanare*, "to provide with bread"
+arrant | downright, utter (*an arrant knave*) | variant of *errant*, "wandering"
+asperity | harshness of tone or manner | Latin *asper*, "rough"
+ataraxia | serene freedom from disturbance, the Epicurean goal | Greek, "untroubledness"
+atavism | reversion to something ancestral | Latin *atavus*, "great-great-great-grandfather"
+autarky | national economic self-sufficiency | Greek *autarkeia*, "self-sufficiency"
+autochthonous | native to the place where found | Greek *autos* + *chthōn*, "sprung from the land itself"
+badinage | light, teasing conversation | French *badiner*, "to joke"
+bailiwick | one's sphere of authority or expertise | *bailie*, "bailiff" + *wick*, "district"
+banausic | merely mechanical or utilitarian; uncultivated | Greek *banausos*, "artisan"
+bellwether | one that leads or signals a trend | a *wether* (castrated ram) wearing a bell
+bibelot | a small decorative trinket | French
+bloviate | to talk at length, pompously and emptily | American, from *blow*; popularized by Warren Harding
+bowdlerize | to remove passages thought improper, weakening the text | Thomas Bowdler's *Family Shakespeare*, 1807
+bricolage | something built from whatever is at hand | French *bricoler*, "to tinker"
+brummagem | cheap, showy and counterfeit | dialect form of *Birmingham*, once known for fake coins
+cacoethes | an irresistible urge to do something unwise | Greek *kakoēthēs*, "ill-disposed"
+cadastral | relating to the official register of land ownership | French *cadastre*, "land register"
+caducity | frailty; the quality of being transitory | Latin *caducus*, "liable to fall"
+calumny | a false charge meant to damage a reputation | Latin *calumnia*, "trickery"
+canard | an unfounded rumor or story | French for "duck"
+captious | quick to find trivial faults; meant to entrap in argument | Latin *captio*, "a seizing; a sophism"
+casuistry | subtle, often specious reasoning about moral cases | Latin *casus*, "case"
+cavil | to raise petty objections | Latin *cavilla*, "raillery"
+chiliastic | relating to belief in a coming thousand-year kingdom | Greek *chilioi*, "thousand"
+chthonic | of the underworld or beneath the earth | Greek *chthōn*, "earth"
+claque | a group hired to applaud; sycophantic admirers | French *claquer*, "to clap"
+clerisy | the learned class; the intelligentsia | coined by Coleridge from German *Klerisei*, "clergy"
+cloaca | a sewer; in zoology, a shared bodily outlet | Latin, "sewer"
+collop | a slice of meat; a fold of flesh | Middle English, probably Scandinavian
+concinnity | elegant harmony of parts, especially in prose | Latin *concinnus*, "skilfully put together"
+contumely | insulting, contemptuous treatment | Latin *contumelia*
+costive | constipated; slow or reluctant in speech or action | Latin *constipatus*
+cozen | to cheat or deceive | origin uncertain
+crapulous | sick from too much drinking | Greek *kraipalē*, "hangover"
+crepuscular | of or active at twilight | Latin *crepusculum*, "twilight"
+cunctation | delay; tardiness | Latin *cunctari*; Fabius Maximus was *Cunctator*, "the Delayer"
+cynosure | a center of attention; a guiding star | Greek *kynosoura*, "dog's tail," the constellation holding the Pole Star
+dégringolade | a rapid decline or collapse | French, "a tumble downstairs"
+deasil | clockwise, in the direction of the sun | Scottish Gaelic *deiseil*
+deliquesce | to melt away; to dissolve by absorbing moisture | Latin *liquescere*, "to become liquid"
+demimonde | a class on the fringes of respectable society | French, "half-world"; Dumas *fils*, 1855
+demotic | of ordinary people, especially their speech | Greek *dēmos*, "people"
+deracinate | to uproot, especially from one's culture | Latin *radix*, "root"
+desuetude | a state of disuse (as of a lapsed law) | Latin *desuescere*, "to become unaccustomed"
+diktat | a harsh settlement or order imposed without consent | German, used of the Treaty of Versailles
+dirigisme | state direction of the economy | French *diriger*, "to direct"
+discomfit | to disconcert; originally, to defeat in battle | Old French *desconfire*, "to undo"
+dithyramb | a wildly enthusiastic speech or piece of writing | Greek choral hymn to Dionysus
+dragoman | an interpreter and guide in the Near East | Arabic *tarjumān*, "interpreter"
+dudgeon | a fit of angry offense (*in high dudgeon*) | origin unknown
+ebrious | inclined to drink; tipsy | Latin *ebrius*, "drunk"
+éminence grise | one who wields power unofficially, from behind the scenes | French, "grey eminence": Père Joseph, Richelieu's confidant
+enchiridion | a handbook or manual | Greek, "something in the hand"; Epictetus' title
+encomium | a formal expression of high praise | Greek *enkōmion*
+ensorcell | to enchant or bewitch | French *ensorceler*, from *sorcier*, "sorcerer"
+epigone | an inferior imitator of a greater predecessor | Greek *epigonoi*, "those born after," the sons of the Seven against Thebes
+epicene | having characteristics of both sexes, or of neither | Greek *epikoinos*, "common to"
+eristic | aimed at winning an argument rather than finding the truth | Greek *eris*, "strife"
+eructation | a belch | Latin *eructare*
+esurient | hungry; greedy | Latin *esurire*, "to be hungry"
+etiolated | pale and weakened; blanched from lack of light | French *étioler*
+eucatastrophe | a sudden, favorable turn at the end of a story | coined by Tolkien
+eudaemonia | human flourishing; a life well lived | Greek *eu* + *daimōn*, "good spirit"
+euhemerism | the theory that gods were originally mortal men | Euhemerus, 4th-century BC Greek writer
+excursus | a detailed digression in a written work | Latin, "a running out"
+exiguous | very small in amount; scanty | Latin *exigere*, "to weigh exactly"
+expiate | to atone for | Latin *piare*, "to appease"
+factitious | artificial, contrived rather than genuine | Latin *facticius*, "made by art"
+fainéant | idle and ineffectual; a do-nothing | French *fait néant*, "does nothing," folk-altered
+farrago | a confused mixture | Latin, "mixed fodder for cattle"
+fissiparous | tending to break into parts or factions | Latin *fissus*, "split" + *parere*, "to bring forth"
+flâneur | an idle, observant stroller of city streets | French *flâner*, "to stroll"
+flagitious | shamefully wicked | Latin *flagitium*, "disgraceful act"
+flocculent | like tufts of wool; fluffy | Latin *floccus*, "tuft"
+fugacious | fleeting, tending to disappear | Latin *fugere*, "to flee"
+fuliginous | sooty; dusky, obscure | Latin *fuligo*, "soot"
+fungible | interchangeable with another of the same kind | Latin *fungi*, "to perform"
+furbelow | a showy trimming or flounce | French *falbala*
+fustian | pompous, inflated language; also, a coarse cloth | perhaps from *Fustat*, part of Cairo
+gallimaufry | a jumble or hodgepodge | French *galimafrée*, a stew
+gasconade | extravagant boasting | *Gascony*, whose people were proverbial braggarts
+gelid | icy, extremely cold | Latin *gelu*, "frost"
+gerrymander | to redraw electoral districts for partisan advantage | Elbridge *Gerry* + *salamander*, 1812
+gimcrack | flimsy and showy | Middle English *gibecrake*
+gloze | to explain away; to make appear right | Greek *glōssa*, via Old French *gloser*
+gnomic | terse and aphoristic, often cryptic | Greek *gnōmē*, "maxim"
+gongoozler | an idle spectator, originally of canal life | English canal slang
+grandiloquent | using lofty, pompous language | Latin *grandis* + *loqui*, "to speak"
+gravid | pregnant; full of meaning | Latin *gravis*, "heavy"
+grok | to understand deeply and intuitively | coined by Robert Heinlein, 1961
+gymnosophist | an ascetic philosopher of ancient India | Greek, "naked sage"
+hapax legomenon | a word that occurs only once in a text or body of work | Greek, "said once"
+haptic | relating to touch | Greek *haptein*, "to fasten, touch"
+hebetude | dullness of mind; lethargy | Latin *hebes*, "blunt"
+hecatomb | a great public sacrifice; a slaughter | Greek *hekaton* + *bous*, "a hundred oxen"
+heresiarch | the founder or leader of a heresy | Greek *hairesis* + *archos*
+hermetic | airtight; also, obscure and occult | *Hermes Trismegistus*, supposed founder of alchemy
+heuristic | a rule of thumb that aids discovery | Greek *heuriskein*, "to find"
+hierophant | an interpreter of sacred mysteries | Greek, "one who shows sacred things"
+hirsute | hairy | Latin *hirsutus*, "shaggy"
+hortatory | urging a course of action | Latin *hortari*, "to exhort"
+houri | a maiden of the Muslim paradise | Arabic *ḥūr*, "having bright dark-and-white eyes," via Persian
+hypnagogic | relating to the drowsy state just before sleep | Greek *hypnos*, "sleep" + *agōgos*, "leading"
+iatrogenic | (of illness) caused by medical treatment | Greek *iatros*, "physician"
+ictus | metrical stress; a stroke or seizure | Latin, "a blow"
+imbroglio | a confused, embarrassing entanglement | Italian *imbrogliare*, "to tangle"
+immiseration | the progressive impoverishment of a class | rendering of Marx's *Verelendung*
+immure | to wall in; to imprison | Latin *murus*, "wall"
+imprimatur | official approval | Latin, "let it be printed"
+incarnadine | blood-red; to redden | Italian *incarnadino*, "flesh-colored"; *Macbeth* 2.2
+inchoate | only just begun; not fully formed | Latin *incohare*, "to begin"
+incunabulum | a book printed before 1501 | Latin *incunabula*, "swaddling clothes; cradle"
+indagate | to investigate | Latin *indagare*, "to track game"
+ineluctable | impossible to escape | Latin *eluctari*, "to struggle out"
+inspissate | to thicken or make dense | Latin *spissus*, "thick"
+internecine | destructive to both sides; of conflict within a group | Latin *internecare*, "to slaughter utterly"
+invidious | likely to cause resentment; unfairly discriminating | Latin *invidia*, "envy"
+irenic | promoting peace or reconciliation | Greek *eirēnē*, "peace"
+irredentism | a claim to territory of another state on historical or ethnic grounds | Italian *irredenta*, "unredeemed"
+jejune | dull and insubstantial; naive | Latin *jejunus*, "fasting, empty"
+jeremiad | a long lament or bitter denunciation | the prophet *Jeremiah*
+jobbery | corrupt use of public office for private gain | *job*, in its old sense of a crooked transaction
+kakistocracy | government by the worst people | Greek *kakistos*, "worst"
+kibitz | to look on and offer unwanted advice | Yiddish, from German *Kiebitz*, "lapwing"
+kompromat | compromising material held as leverage | Russian, short for *komprometiruyushchiy material*
+lachrymose | tearful; given to weeping | Latin *lacrima*, "tear"
+lacuna | a gap, especially in a manuscript | Latin, "pool, hole"
+lagniappe | a small extra gift given to a customer | Louisiana French, from Spanish *la ñapa*, from Quechua
+lambent | flickering softly; gently radiant or brilliant | Latin *lambere*, "to lick"
+lapidary | concise and polished, as if cut in stone | Latin *lapis*, "stone"
+latitudinarian | broad and tolerant, especially in religion | Latin *latitudo*, "breadth"
+lickspittle | a fawning flatterer | English, *lick* + *spittle*
+limn | to depict in words or paint | Latin *luminare*, "to illuminate (manuscripts)"
+logomachy | a dispute about words | Greek *logos* + *machē*, "battle"
+longanimity | patience under suffering; forbearance | Latin *longus* + *animus*
+longueur | a tedious passage in a book or performance | French, "length"
+louche | disreputable in an appealing way | French, "cross-eyed, shady"
+lucubration | laborious study, especially by night; its product | Latin *lucubrare*, "to work by lamplight"
+lustrum | a period of five years | Latin, the purification held after each Roman census
+machicolation | an opening in a parapet for dropping things on attackers | Old French *machicoler*
+maieutic | drawing out ideas by questioning, as Socrates did | Greek *maieutikos*, "of midwifery"
+malversation | corrupt behavior in public office | Latin *male versari*, "to behave badly"
+manqué | having failed to become what one might have been (*a poet manqué*) | French *manquer*, "to miss"
+marmoreal | like marble; cold, smooth and white | Latin *marmor*, "marble"
+martinet | a rigid disciplinarian | Jean *Martinet*, drillmaster to Louis XIV
+matutinal | of the morning | *Matuta*, Roman goddess of dawn
+maudlin | tearfully sentimental | Mary *Magdalene*, painted weeping
+maunder | to talk or move in a rambling way | origin uncertain
+mendacious | given to lying | Latin *mendax*, "lying"
+mephitic | foul-smelling; noxious | *Mefitis*, Italic goddess of sulphurous vapors
+meretricious | superficially attractive but worthless | Latin *meretrix*, "prostitute"
+métier | one's calling, or the thing one does best | French, from Latin *ministerium*, "service"
+minatory | threatening | Latin *minari*, "to threaten"
+misprision | concealment of a crime; also, a misreading | Old French *mesprendre*, "to mistake"
+mithridatize | to build immunity to a poison through small doses | *Mithridates VI* of Pontus
+moiety | one of two parts; a half | Latin *medietas*, "middle"
+monadnock | an isolated hill rising from a level plain | Mount *Monadnock*, New Hampshire
+mountebank | a charlatan | Italian *monta in banco*, "climb on the bench"
+mumpsimus | one who clings to an error after being corrected; the error itself | a priest's garbling of Latin *sumpsimus*, "we have taken"
+myrmidon | a follower who carries out orders without question | Achilles' troops in the *Iliad*
+nacreous | pearly, iridescent | French *nacre*, "mother-of-pearl"
+nescience | ignorance; lack of knowledge | Latin *nescire*, "not to know"
+nimiety | excess, superfluity | Latin *nimis*, "too much"
+noisome | foul-smelling; harmful | Middle English *noy*, short for *annoy*; unrelated to *noise*
+nomenklatura | the privileged officials of a communist state | Russian, from Latin *nomenclatura*, "list of names"
+nonce word | a word coined for a single occasion | from *for the nonce*, "for the one time"
+nugatory | worthless; having no force | Latin *nugae*, "trifles"
+numinous | evoking a sense of the holy | Latin *numen*, "divine power"
+obloquy | public disgrace; abusive criticism | Latin *obloqui*, "to speak against"
+obnubilate | to cloud over or obscure | Latin *nubes*, "cloud"
+obsidional | relating to a siege | Latin *obsidio*, "siege"
+obstreperous | noisily unruly | Latin *strepere*, "to make a noise"
+objurgate | to scold harshly | Latin *jurgare*, "to quarrel"
+occlude | to block or shut off | Latin *claudere*, "to close"
+oneiric | relating to dreams | Greek *oneiros*, "dream"
+opprobrium | public disgrace; harsh censure | Latin *probrum*, "reproach"
+orotund | full and resonant in voice; pompous in style | Latin *ore rotundo*, "with rounded mouth" (Horace)
+ossify | to harden; to become rigid in habits | Latin *os*, "bone"
+otiose | serving no useful purpose; idle | Latin *otium*, "leisure"
+palimpsest | a manuscript written over an earlier, erased text | Greek, "scraped again"
+palliate | to ease or excuse without curing | Latin *pallium*, "cloak"
+panjandrum | a pompous, self-important official | nonsense word by Samuel Foote, 1755
+panopticon | a prison where every inmate can be watched unseen | Greek, "all-seeing"; Jeremy Bentham's design
+paralogism | a piece of faulty reasoning, usually unintentional | Greek *paralogos*, "contrary to reason"
+parvenu | an upstart who has risen quickly in wealth or rank | French *parvenir*, "to arrive"
+pasquinade | a satire posted in public | *Pasquino*, a Roman statue on which lampoons were hung
+peculate | to embezzle | Latin *peculium*, "private property"
+pellucid | clear in meaning, or translucent | Latin *per* + *lucidus*, "shining through"
+penumbra | a partial shadow; a surrounding, uncertain area | Latin *paene* + *umbra*, "almost shadow"
+peregrination | a long, wandering journey | Latin *peregrinus*, "foreigner"
+perfervid | excessively impassioned | Latin *fervidus*, "burning"
+peripeteia | a sudden reversal of fortune | Greek, "a falling round"; Aristotle's *Poetics*
+persiflage | light, mocking banter | French *siffler*, "to whistle"
+petard | a small bomb for breaching gates (*hoist with his own petard*) | French *péter*, "to break wind"
+pettifogger | a petty, quibbling or unscrupulous lawyer | *petty* + obsolete *fogger*
+philippic | a bitter verbal attack | Demosthenes' speeches against Philip of Macedon
+philter | a love potion | Greek *philtron*, from *philein*, "to love"
+phlegmatic | calm and hard to rouse | Greek *phlegma*, the humor thought to cause sluggishness
+picayune | petty, of little value | Louisiana French for a small coin
+pinchbeck | counterfeit or cheap | Christopher *Pinchbeck*, inventor of an alloy imitating gold
+plangent | loud and mournful | Latin *plangere*, "to beat the breast"
+plenipotentiary | a diplomat with full power to act | Latin *plenus* + *potentia*
+pleonexia | insatiable greed for more than one's share | Greek, "having more"; Plato's *Republic*
+poetaster | a writer of bad verse | Latin *poeta* + the belittling *-aster*
+poltroon | an utter coward | Italian *poltrone*, "lazybones"
+postprandial | after a meal | Latin *prandium*, "lunch"
+prelapsarian | belonging to the time before the Fall; innocent | Latin *lapsus*, "a fall"
+preterition | the act of passing over or omitting | Latin *praeterire*, "to go past"
+prevaricate | to evade the truth | Latin *praevaricari*, "to walk crookedly"
+procrustean | forcing conformity by violent or arbitrary means | *Procrustes*, who cut or stretched guests to fit his bed
+prolegomenon | a preliminary discussion introducing a work | Greek, "what is said beforehand"
+prolix | tediously wordy | Latin *prolixus*, "poured forth"
+propinquity | nearness in place, time or kinship | Latin *propinquus*, "near"
+psychopomp | a guide of souls to the afterlife | Greek *psychē* + *pompos*, "conductor"
+puissant | powerful | Old French, from Latin *posse*, "to be able"
+pusillanimous | cowardly, faint-hearted | Latin *pusillus animus*, "very small spirit"
+putsch | a sudden attempt to overthrow a government | Swiss German, "knock, thrust"
+quiddity | the essence of a thing; also, a quibble | Latin *quid*, "what"
+quietus | a finishing stroke; release from life | Latin *quietus est*, "he is quit" (of a debt)
+quisling | a traitor who collaborates with an occupier | Vidkun *Quisling*, Norway
+quondam | former | Latin, "formerly"
+quotidian | daily; commonplace | Latin *cotidie*, "every day"
+raillery | good-humored teasing | French *railler*, "to mock"
+rebarbative | repellent, irritating | French *barbe*, "beard": to face off beard to beard
+recherché | rare, exotic or obscure | French, "sought out"
+recidivism | relapse into crime | Latin *recidere*, "to fall back"
+recondite | little known; abstruse | Latin *recondere*, "to hide away"
+recrudescence | a fresh outbreak of something bad | Latin *recrudescere*, "to become raw again"
+recusant | one who refuses to submit to authority | Latin *recusare*, "to refuse"; Catholics who avoided Anglican services
+redoubt | a small fortification; a stronghold | Latin *reductus*, "a refuge"
+refractory | stubbornly unmanageable | Latin *refractarius*, "obstinate"
+revanchism | a policy of recovering lost territory | French *revanche*, "revenge," after 1871
+rodomontade | boastful, inflated talk | *Rodomonte*, a braggart king in Boiardo and Ariosto
+sacerdotal | priestly | Latin *sacerdos*, "priest"
+samizdat | the secret copying and circulation of banned writing | Russian, "self-publishing"
+sangfroid | composure in danger | French, "cold blood"
+saturnine | gloomy, taciturn | born under the influence of *Saturn*
+satrap | a subordinate ruler, often a petty despot | Old Persian, "protector of the province"
+sciolist | one who pretends to be knowledgeable | Latin *sciolus*, "smatterer"
+sedulous | diligent and persevering | Latin *sedulo*, "without guile"
+sempiternal | eternal, everlasting | Latin *semper* + *aeternus*
+sententious | given to pompous moralizing; originally, pithy | Latin *sententia*, "opinion"
+shibboleth | a word or custom that marks who belongs | Hebrew, the password in Judges 12
+simony | the buying or selling of church offices | *Simon* Magus, Acts 8
+simulacrum | a likeness; a hollow imitation | Latin *simulare*, "to make like"
+sinecure | a paid position with little work | Latin *beneficium sine cura*, "benefice without care of souls"
+skein | a loosely wound length of yarn; geese in flight | Old French *escaigne*
+snollygoster | a shrewd, unprincipled person, especially a politician | American slang, origin uncertain
+solecism | a mistake in grammar; a breach of manners | *Soloi*, a city whose Greek was thought corrupt
+solipsism | the view that only the self can be known to exist | Latin *solus* + *ipse*, "oneself alone"
+soporific | causing sleep | Latin *sopor*, "deep sleep"
+splenetic | bad-tempered, spiteful | Greek *splēn*, "spleen"
+stochastic | randomly determined | Greek *stochazesthai*, "to aim at, guess"
+strappado | torture by hoisting a victim by the bound wrists | Italian *strappare*, "to pull sharply"
+struthious | like an ostrich | Greek *strouthos*, "sparrow, ostrich"
+stygian | very dark | the river *Styx*
+sublunary | belonging to this world, not a higher one | Latin *sub* + *luna*, "beneath the moon"
+suborn | to induce someone to commit a crime, especially perjury | Latin *subornare*, "to equip secretly"
+subreption | obtaining something by concealing the facts | Latin *subripere*, "to snatch away secretly"
+sumptuary | regulating personal expenditure (*sumptuary laws*) | Latin *sumptus*, "expense"
+supererogatory | beyond what duty requires | Latin *supererogare*, "to pay out in addition"
+susurrus | a whispering or rustling sound | Latin
+sybarite | one devoted to luxury | *Sybaris*, a famously rich Greek city in Italy
+sycophant | a servile flatterer | Greek *sykophantēs*, "informer"; literally "one who shows figs"
+syncretism | the merging of different religions or philosophies | Greek *synkrētismos*, a union of Cretan cities (Plutarch)
+taradiddle | a petty lie; pretentious nonsense | origin unknown
+tatterdemalion | ragged; a person in rags | English *tatter*, with a fanciful ending
+temporize | to stall in order to gain time | Latin *tempus*, "time"
+tendentious | promoting a particular cause; biased | German *tendenziös*
+tergiversate | to be evasive; to switch sides | Latin *tergum* + *versare*, "to turn one's back"
+termagant | an overbearing, quarrelsome woman | an imagined Muslim deity in medieval drama
+thalassocracy | rule of the sea; a maritime empire | Greek *thalassa* + *kratos*
+thaumaturge | a worker of miracles | Greek *thauma*, "marvel" + *ergon*, "work"
+theodicy | a defense of God's goodness in the face of evil | Greek *theos* + *dikē*; coined by Leibniz
+thrasonical | boastful | *Thraso*, the soldier in Terence's *Eunuchus*
+threnody | a song or poem of lament | Greek *thrēnos* + *ōidē*
+timorous | fearful, easily alarmed | Latin *timor*, "fear"
+tocsin | an alarm bell; a warning | Provençal *tocasenh*, "strike the bell"
+torpid | sluggish, dormant | Latin *torpere*, "to be numb"
+tranche | a portion of a larger sum | French, "slice"
+transmogrify | to transform in a surprising or grotesque way | English, origin uncertain
+triturate | to grind to a fine powder | Latin *triturare*, "to thresh"
+truculent | aggressively defiant | Latin *trux*, "fierce"
+tumbrel | a cart that carried the condemned to the guillotine | Old French *tomber*, "to fall"
+ukase | an arbitrary command | Russian *ukaz*, a decree of the tsar
+ultracrepidarian | one who gives opinions beyond their knowledge | Latin *ne sutor ultra crepidam*, "let the cobbler not go beyond the sandal"
+umbrage | offense, annoyance (*take umbrage*) | Latin *umbra*, "shadow"
+unctuous | oily; excessively flattering | Latin *unguere*, "to anoint"
+usufruct | the right to use another's property without damaging it | Latin *usus et fructus*, "use and enjoyment"
+uxorious | excessively devoted to one's wife | Latin *uxor*, "wife"
+valetudinarian | one anxiously preoccupied with their health | Latin *valetudo*, "state of health"
+vatic | prophetic | Latin *vates*, "seer, poet"
+velleity | a wish too weak to lead to action | Latin *velle*, "to wish"
+venal | open to bribery | Latin *venum*, "something for sale"
+verisimilitude | the appearance of being true | Latin *veri similis*, "like the truth"
+vertiginous | dizzying | Latin *vertigo*, "a whirling"
+vicissitude | a change of fortune | Latin *vicis*, "turn, change"
+vituperate | to berate bitterly | Latin *vitium* + *parare*, "to find fault"
+vulpine | like a fox; crafty | Latin *vulpes*, "fox"
+widdershins | counterclockwise; in the unlucky direction | Middle Low German *weddersinnes*, "against the way"
+yclept | named, called | Old English *geclypod*
+zeitgeber | an external cue, such as light, that sets the body clock | German, "time-giver"
+zugzwang | a position in which any move makes things worse | German chess term, "compulsion to move"

@@ -69,7 +69,11 @@ JOURNAL_DIR       = VAULT_PATH / "_journal"
 # Anthropic model used when AI_PROVIDER=anthropic; provider/client handled by llm.complete.
 MODEL = "claude-opus-4-7"
 
-OUTBOX_SECTIONS = ["Quotes", "Daily Study", "Notes", "Reflections", "Therapy"]
+OUTBOX_SECTIONS = ["Quotes", "Daily Study", "Rhetoric", "Notes", "Reflections", "Therapy"]
+
+# Reported and archived, but kept out of __wiki/: these are writing exercises,
+# often ironic or in an invented voice, and would be filed as things Sean thinks.
+NO_WIKI_SECTIONS = {"Rhetoric"}
 
 # Journal sections (the perennial "Calendar of Wisdom" daily practice). These
 # live in _journal/MM-DD.md — one file per calendar day, year in the frontmatter.
@@ -472,16 +476,23 @@ Write a clean, well-formatted Markdown report covering the past week. Sections:
 1. **What You Did** — a brief narrative of the week's main activities and focus areas
 2. **Study Themes** — key topics from Daily Study, with the most important takeaways
 3. **Quotes & Reading** — notable quotes or passages encountered this week. Include
-   the week's Sententiae Antiquae (ancient Greek/Latin quotes) and any new Words
-   (vocabulary) from the daily journal practice here.
+   the week's Sententiae Antiquae and any new Words (vocabulary) from the daily
+   journal practice here. Despite its name, Sententiae Antiquae now holds Sean's
+   notes and marked passages from books he has read, ancient or modern: name the
+   book, and don't assume a passage is Greek or Latin.
 4. **Personal Insights** — themes from the journal, therapy, or reflections (treat
-   sensitively). Draw on the daily "A Calendar of Wisdom" and "Al-Anon" readings
+   sensitively). Draw on the daily "A Calendar of Wisdom" (quotes from various
+   authors; credit Tolstoy only where the entry does) and "Al-Anon" readings
    where they connect to the week's thinking — surface a throughline, don't just
    list them.
 
-The input includes both the week's OUTBOX sections (Quotes, Daily Study, Notes,
-Reflections, Therapy) and the daily JOURNAL practice (A Calendar of Wisdom, Al-Anon,
+The input includes both the week's OUTBOX sections (Quotes, Daily Study,
+Rhetoric, Notes, Reflections, Therapy) and the daily JOURNAL practice (A Calendar of Wisdom, Al-Anon,
 Sententiae Antiquae, Words). Weave the journal in naturally rather than cataloguing it.
+
+Rhetoric entries are writing exercises in a named device. They may be ironic or in
+an invented voice, so never report their content as Sean's views or as events; if
+there are any, say briefly which devices he practised and quote a line that works.
 
 Tone: warm, direct, like a thoughtful assistant reviewing the week with him.
 Do not be sycophantic. If a section has no content, omit it.
@@ -603,6 +614,7 @@ def run_therapy_bootstrap(dry_run: bool) -> None:
 
 # ── Catch-up synthesis ─────────────────────────────────────────────────────
 
+# Rhetoric is left out: catch-up only feeds the wiki.
 CATCHUP_SECTIONS = ["Quotes", "Daily Study", "Notes", "Reflections"]  # Therapy handled separately
 
 
@@ -726,18 +738,20 @@ def process_week(week_start: date, args) -> None:
     # Daily Study only feeds synthesis for days checked off as completed; skipped
     # days are still archived (below) but don't get credited in the wiki or report.
     collected_for_synthesis = _filter_completed_study(collected)
-    outbox_text = format_outbox_for_prompt(collected_for_synthesis)
+    outbox_text = format_outbox_for_prompt(
+        {k: v for k, v in collected_for_synthesis.items() if k not in NO_WIKI_SECTIONS})
     report_text = format_outbox_for_prompt({**collected_for_synthesis, **journal_collected})
 
     # ── 1. Wiki synthesis + archive — outbox only; journal is never archived ─
     wiki_pages_updated = 0
     if collected and not args.no_wiki:
-        print("  Building wiki index…")
-        wiki_index = build_wiki_index()
-        print(f"  {len(wiki_index)} wiki pages indexed.")
-        print("  Running wiki synthesis…")
-        wiki_pages_updated = run_wiki_synthesis(outbox_text, wiki_index, dry_run=args.dry_run)
-        print(f"  {wiki_pages_updated} wiki page(s) updated.")
+        if outbox_text.strip():   # empty in a week with only Rhetoric or skipped study
+            print("  Building wiki index…")
+            wiki_index = build_wiki_index()
+            print(f"  {len(wiki_index)} wiki pages indexed.")
+            print("  Running wiki synthesis…")
+            wiki_pages_updated = run_wiki_synthesis(outbox_text, wiki_index, dry_run=args.dry_run)
+            print(f"  {wiki_pages_updated} wiki page(s) updated.")
 
         if not args.no_archive:
             archived = archive_processed(collected, dry_run=args.dry_run)

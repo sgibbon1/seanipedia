@@ -68,7 +68,7 @@ the comment at the top of that file before using it as-is.
 > **Created by:** `daily.py --generate`, step 2 of the morning chain (`com.seang.morning-chain`, **5:30am**). The brief is added a few minutes later, by step 4.
 
 1. **Open today's note** — it lives at `_inbox/Today.md`. Pin a shortcut or use Obsidian's Quick Open to jump to it. If you journalled this calendar day in an earlier year, the note opens with `## On This Day` — last year's response to the same Calendar of Wisdom reading (see below).
-2. **Write throughout the day** — fill in `## Notes`, `## Quotes`, `## Daily Study`, `## Reflections`, etc. as things come up. When a study topic is scheduled, `## Daily Study` has a `- [ ] Completed` checkbox — tick it off once you've actually done the work so it counts in the weekly report.
+2. **Write throughout the day** — fill in `## Notes`, `## Quotes & Words`, `## Daily Study`, `## Rhetoric`, `## Reflections`, etc. as things come up. When a study topic is scheduled, `## Daily Study` has a `- [ ] Completed` checkbox — tick it off once you've actually done the work so it counts in the weekly report.
 3. **Do nothing overnight** — at 5:30am, step 1 of the morning chain (`daily.py --parse`) reads yesterday's `Today.md`, routes each section to `_journal/` or `_outbox/` using the date from frontmatter, saves the brief's unreviewed sections to `_inbox/brief_carryover.md` for the morning, and deletes the file.
 
 ### Email notes on the go
@@ -110,6 +110,8 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
           │    (one ## YYYY block per year)        │
           │                                        │
           │    quotes_index + quotes_ledger ───────┤  3 quotes below *From the archive*
+          │    decks/words.txt ────────────────────┤  *Word of the day*, below the quotes
+          │    decks/rhetoric.txt ─────────────────┤  ## Rhetoric — the day's device
           │    Calendar (STUDY_CALENDAR) ──────────┤  ## Daily Study topic
           │    natsec_jobs SQLite ─────────────────┘  ## Today's Jobs
           │
@@ -131,6 +133,8 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
            block                  YYYYMMDD              YYYYMMDD
              │
              └──► _words.md   (Words entries not already on the page)
+
+  ## Rhetoric ──► _outbox/Rhetoric/YYYYMMDD.md   (only on days you wrote in it)
 
   ## Daily Intelligence Brief ──► archive/Daily Intelligence Brief/YYYYMMDD.md
                                   (full brief incl. run report; NOT _outbox —
@@ -156,12 +160,13 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
 
 | Section | Destination |
 |---|---|
-| ## A Calendar of Wisdom | `_journal/MM-DD.md` → `## <year>` block. A *Meditations* passage (a line like `Marcus Aurelius, *Meditations*, 2.2`, then your English) is laid out like Sententiae — **bold** citation, `>` quoted English, *italic* Greek. If you didn't type the Greek, `--parse` finds it in Wikisource's Greek text (🟢 Claude picks the span matching your excerpt; it's kept only if it appears letter-for-letter in Wikisource). On any failure the entry is saved without Greek. The Tolstoy reading is untouched. |
+| ## A Calendar of Wisdom | `_journal/MM-DD.md` → `## <year>` block. A *Meditations* passage (a line like `Marcus Aurelius, *Meditations*, 2.2`, then your English) is laid out like Sententiae — **bold** citation, `>` quoted English, *italic* Greek. If you didn't type the Greek, `--parse` finds it in Wikisource's Greek text (🟢 Claude picks the span matching your excerpt; it's kept only if it appears letter-for-letter in Wikisource). On any failure the entry is saved without Greek. Everything else in the section is untouched. |
 | ## Al-Anon | `_journal/MM-DD.md` → `## <year>` block. The heading links to *Courage to Change*; the *One Day at a Time* link on the line beneath it is removed by `--parse`, so it never reaches the journal. |
-| ## Sententiae Antiquae | `_journal/MM-DD.md` → `## <year>` block. Paste the passage as it comes (citation, translation in quotes, original); `--parse` lays it out as a **bold** citation, a `>` quoted translation and an *italic* original, joining the PDF's hard-wrapped lines, so it reads like the older entries in On This Day. An entry it can't read confidently (no translation in quotes) is filed exactly as written; hashtags or comments after the passage are kept below it. |
+| ## Sententiae Antiquae | `_journal/MM-DD.md` → `## <year>` block. Paste the passage as it comes (citation, translation in quotes, original); `--parse` lays it out as a **bold** citation, a `>` quoted translation and an *italic* original, joining the PDF's hard-wrapped lines, so it reads like the older entries in On This Day. An entry it can't read confidently (no translation in quotes) is filed exactly as written; hashtags or comments after the passage are kept below it, and only Latin or Greek is italicized. *Meditations* passages get their Greek here too, as in Calendar of Wisdom. |
 | ## Words | `_journal/MM-DD.md` → `## <year>` block (+ new words → `_words.md`) |
-| ## Quotes | `_outbox/Quotes/YYYYMMDD.md` |
+| ## Quotes & Words | `_outbox/Quotes/YYYYMMDD.md` — only what you add above the served quotes and word |
 | ## Daily Study | `_outbox/Daily Study/YYYYMMDD.md` — when a topic is scheduled, the section carries a `- [ ] Completed` box; check it off once done. Every day is archived, but `weekly_report.py` only credits **checked** days in the wiki/report (unchecked = assigned-but-skipped; legacy days with no box still count). |
+| ## Rhetoric — [device] | `_outbox/Rhetoric/YYYYMMDD.md`, with the served definition, on days you wrote something; an untouched section files nothing. Goes into the weekly report but never `__wiki/`, because exercises aren't statements of your views. |
 | ## Notes | `_outbox/Notes/YYYYMMDD.md` |
 | ## Reflections | `_outbox/Reflections/YYYYMMDD.md` (verbatim) |
 | ## Therapy | `_outbox/Therapy/YYYYMMDD.md` |
@@ -169,7 +174,9 @@ VAULT_PATH=/tmp/vault-copy python3 daily.py --parse
 | ## Today's Jobs | written by `scrape_jobs.py` (natsec_jobs), step 3 of the morning chain — not routed by `--parse` |
 | ## On This Day | written by `--generate` from earlier years' `_journal/` blocks — a read-only copy, **not routed** by `--parse` |
 
-`## Quotes` holds two things: whatever you write during the day, and the quotes resurfaced each morning from the lifetime collection below a `*From the archive*` divider. Only what sits **above** that divider is archived — no marker needed, just put it above the line. Everything from the divider down is there for rereading and is left untouched.
+`## Quotes & Words` holds two things: whatever you write during the day, and the quotes resurfaced each morning from the lifetime collection below a `*From the archive*` divider. Only what sits **above** that divider is archived — no marker needed, just put it above the line. Everything from the divider down is there for rereading and is left untouched, including the *Word of the day*. To keep that word, copy its line up to `## Words`; it is then added to `_words.md` like any other.
+
+The daily word and device come from two text files, one entry per line, that you can edit or extend: `decks/words.txt` (each word served once, skipping any already in `_words.md`; the note warns when 21 or fewer are left) and `decks/rhetoric.txt` (reshuffles when it runs out).
 
 #### `_journal/` stacks years
 
@@ -227,12 +234,13 @@ python3 weekly_report.py --dry-run         # preview without writing
 
 | File | What |
 |---|---|
-| `meditations_greek.py` | Adds verbatim-checked Greek to *Meditations* passages in Calendar of Wisdom for `--parse`; books cached in `~/Library/Caches/seanipedia/meditations/`. Backfill a past day: `python3 meditations_greek.py <journal file> <year>`. |
+| `meditations_greek.py` | Adds verbatim-checked Greek to *Meditations* passages in Calendar of Wisdom and Sententiae Antiquae for `--parse`; books cached in `~/Library/Caches/seanipedia/meditations/`. Backfill a past day: `python3 meditations_greek.py <journal file> <year>`. |
+| `daily_decks.py` | Deals the day's word and rhetorical device for `--generate` from `decks/`, tracked in `decks_ledger.json`. Run it alone to see what's left. |
 | `sententiae_format.py` | Lays out a raw Sententiae paste (bold citation, quoted translation, italic original) for `--parse`. Never drops words; anything it can't parse is passed through verbatim. |
 | `journal_years.py` | The year-stacked `_journal/MM-DD.md` format: parse a day's `## YYYY` blocks, set one year's block (idempotent), refuse to write a file it can't parse. Shared by `daily.py`, `weekly_report.py` and the migration so they can't disagree. |
 | `migrate_journal_years.py` 👤 | One-time (run 2026-10-27) conversion of the 312 flat journal files into year blocks. Dry run by default; `--apply` to write; `--only 10-27` for one day. Safe to re-run — already-stacked files are skipped. |
 | `morning_chain.sh` ⏰ | Runs the morning's dependent jobs in order — see **Automation**. `--dry-run` shows what each step would do; `--force-brief` re-runs just today's brief (a same-day rescan). |
-| `quotes_index.py` / `quotes_blockids.py` / `quotes_daily.py` | Build the lifetime quote index (with `^id` block anchors in the source pages), and deal three not-yet-shown quotes into each morning's `## Quotes`, tracked in `quotes_ledger.json` so the deck cycles through everything before repeating. The index rebuild and anchor stamping are ⛓ step 6 — **nothing scheduled them before 2026-10-30**, so the deck had been frozen since Aug 16 and the first scheduled rebuild added 84 quotes. Ids are hashes of the quote text, so editing a quote gives it a new id; nothing in your source files is touched by a rebuild except the invisible `^id` markers. **What counts as one quote (2026-12-12):** a header (an item with items nested under it) is a group label, never a quote. At the top level any short, unquoted line qualifies; deeper down it must be in Title Case ("Hamlet", "The Mysterious Stranger"), because a nested parent in sentence case is usually a maxim with its example under it. Its quotes are labelled with the two innermost headers ("Shakespeare › Hamlet"). A list folds into the line that introduces it, as one quote: nested bare items or one-line notes (examples, translations, glosses), or, where the port lost the indent, at least two bare items after a line ending in ":". Bare scripture references and notes about a quote stay in the index but are never dealt. `quotes_blockids.py` removes markers whose id has left the index (a former header, an edited quote) before stamping, so headers carry no `^id` and no link dangles. **One link target per block (2026-12-28):** Obsidian honours only the `^id` on a block's last line, so an id goes on the attribution line when there is one, and a quote in a table (all of Sententiae Antiquae) or a run-on list links to that block's last id, which highlights the whole table or list. `quotes_blockids.json` stores the finished link target for each quote. To keep a list item as its own quote, give it quote marks or an attribution. |
+| `quotes_index.py` / `quotes_blockids.py` / `quotes_daily.py` | Build the lifetime quote index (with `^id` block anchors in the source pages), and deal three not-yet-shown quotes into each morning's `## Quotes & Words`, tracked in `quotes_ledger.json` so the deck cycles through everything before repeating. The index rebuild and anchor stamping are ⛓ step 6 — **nothing scheduled them before 2026-10-30**, so the deck had been frozen since Aug 16 and the first scheduled rebuild added 84 quotes. Ids are hashes of the quote text, so editing a quote gives it a new id; nothing in your source files is touched by a rebuild except the invisible `^id` markers. **What counts as one quote (2026-12-12):** a header (an item with items nested under it) is a group label, never a quote. At the top level any short, unquoted line qualifies; deeper down it must be in Title Case ("Hamlet", "The Mysterious Stranger"), because a nested parent in sentence case is usually a maxim with its example under it. Its quotes are labelled with the two innermost headers ("Shakespeare › Hamlet"). A list folds into the line that introduces it, as one quote: nested bare items or one-line notes (examples, translations, glosses), or, where the port lost the indent, at least two bare items after a line ending in ":". Bare scripture references and notes about a quote stay in the index but are never dealt. `quotes_blockids.py` removes markers whose id has left the index (a former header, an edited quote) before stamping, so headers carry no `^id` and no link dangles. **One link target per block (2026-12-28):** Obsidian honours only the `^id` on a block's last line, so an id goes on the attribution line when there is one, and a quote in a table (all of Sententiae Antiquae) or a run-on list links to that block's last id, which highlights the whole table or list. `quotes_blockids.json` stores the finished link target for each quote. To keep a list item as its own quote, give it quote marks or an attribution. |
 | `sync_readme.py` 👤 | Copies this README into the vault twin (`_inbox/README.md`), keeping the two deliberate differences: no Setup section in the vault, and the vault's own personal "For Notes" addresses (the repo is public). Edit the repo copy, then run it; `--check` reports drift. |
 | `llm.py` | Provider-agnostic completion with token-usage logging. `AI_PROVIDER=claude_cli` (live): Claude via the subscription login, from an empty folder with tools/settings/memory off and `ANTHROPIC_API_KEY` stripped (else it would bill the API); falls back to Gemini on any failure (lapsed login → rerun `claude auth login`; used-up 5-hour window; outage). Fallback calls are logged with a `(fallback)` label, subscription calls as `claude-opus-5-5 (subscription)` at $0. `gemini` and `anthropic` (API) remain selectable. Identical copy in daily_brief/ and natsec_jobs/. |
 

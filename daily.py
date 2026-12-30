@@ -6,12 +6,14 @@ Usage:
   python3 daily.py --parse      # 10pm: route today's content into _outbox/
 
 Sections in the daily note (in order):
-  ## A Calendar of Wisdom  ─┐  (Meditations quotes: + Greek, see meditations_greek.py)
+  ## A Calendar of Wisdom  ─┐  (Meditations quotes here or under Sententiae: + Greek)
   ## Al-Anon                ├─ → _journal/MM-DD.md
   ## Sententiae Antiquae    │
   ## Words                 ─┘  (+ new words → _words.md)
-  ## Quotes                    → _outbox/Quotes/YYYYMMDD.md
+  ## Quotes & Words            → _outbox/Quotes/YYYYMMDD.md (only what's above
+                                  the served quotes and word of the day)
   ## Daily Study — [topic]     → _outbox/Daily Study/YYYYMMDD.md
+  ## Rhetoric — [device]       → _outbox/Rhetoric/YYYYMMDD.md (if written in)
   ## Notes                     → _outbox/Notes/YYYYMMDD.md
   ## Reflections               → _outbox/Reflections/YYYYMMDD.md (verbatim)
   ## Therapy                   → _outbox/Therapy/YYYYMMDD.md
@@ -39,6 +41,7 @@ from dotenv import load_dotenv
 
 # The year-stacked _journal/MM-DD.md format lives in its own module so the
 # nightly parse and the one-time migration can't drift apart.
+import daily_decks
 import journal_years
 import sententiae_format
 import meditations_greek
@@ -68,6 +71,7 @@ STUDY_DIR         = OUTBOX_DIR / "Daily Study"
 THERAPY_DIR       = OUTBOX_DIR / "Therapy"
 QUOTES_DIR        = OUTBOX_DIR / "Quotes"
 NOTES_DIR         = OUTBOX_DIR / "Notes"
+RHETORIC_DIR      = OUTBOX_DIR / "Rhetoric"
 REFLECTIONS_DIR   = OUTBOX_DIR / "Reflections"
 WORDS_FILE        = VAULT_PATH / "_words.md"
 ARCHIVE_DIR       = VAULT_PATH / "archive"
@@ -417,6 +421,21 @@ def generate(today: date):
     except Exception as exc:
         print(f"  (quotes: skipped — {exc})")
 
+    # The day's new word sits below the quotes, in the served half, so --parse
+    # never files it. Copying it up to ## Words is what adds it to _words.md.
+    try:
+        quotes_block = (quotes_block.rstrip() + "\n\n"
+                        + daily_decks.word_block(today.isoformat(), _known_word())
+                        + "\n\n")
+    except Exception as exc:
+        print(f"  (word of the day: skipped — {exc})")
+
+    rhetoric_heading, rhetoric_body = daily_decks.RHETORIC_HEADING, ""
+    try:
+        rhetoric_heading, rhetoric_body = daily_decks.rhetoric_section(today.isoformat())
+    except Exception as exc:
+        print(f"  (rhetoric: skipped — {exc})")
+
     study_title, study_desc = get_study_topic(today)
     if study_title:
         # Strip the "Study:" / "Output:" / "Career:" prefix from the calendar title
@@ -444,7 +463,7 @@ date_sort: "{sort_date}"
 date_display: "{month_day}"
 date_full: "{date_display}"
 type: journal
-sections: [tolstoy, alanon, sententiae, words, quotes, study, notes, reflections, therapy]
+sections: [tolstoy, alanon, sententiae, words, quotes, study, rhetoric, notes, reflections, therapy]
 ---
 # {month_day}
 {on_this_day}## [A Calendar of Wisdom]({tolstoy_url})
@@ -464,11 +483,16 @@ sections: [tolstoy, alanon, sententiae, words, quotes, study, notes, reflections
 
 
 ---
-## Quotes
+## Quotes & Words
 {quotes_block}
 ---
 {study_heading}
 {study_context}---
+## {rhetoric_heading}
+{rhetoric_body}
+
+
+---
 ## Notes
 
 
@@ -591,6 +615,9 @@ def _extract_new_quotes(quotes_text: str) -> str:
         # divider still split at the right place.
         if stripped.startswith("*") and stripped.endswith("*") and "archive" in stripped.lower():
             break
+        # The served word ends it too, on a day when no quotes were dealt.
+        if stripped == daily_decks.WORD_LABEL:
+            break
         # Belt and braces: a resurfaced quote always carries a backlink into
         # _sources/. If the divider is ever missing or reworded, this still stops
         # us re-archiving the injected block — the failure that would corrupt the
@@ -643,6 +670,19 @@ def _word_key(line: str):
     return head
 
 
+def _page_word_keys(page_lines: list[str]) -> set[str]:
+    # ~70 old entries are a bare "**Belie**" with the definition on later lines,
+    # so a page line with no colon is retried as if it had one.
+    return {k for k in (_word_key(l) or _word_key(l + ":") for l in page_lines) if k}
+
+
+def _known_word():
+    """A test for "is this word already in _words.md?" (reads the page once)."""
+    text = WORDS_FILE.read_text(encoding="utf-8") if WORDS_FILE.exists() else ""
+    keys = _page_word_keys([l for l in text.splitlines() if l.strip()])
+    return lambda word: _word_key(word + ":") in keys
+
+
 def _append_new_words(words_text: str, today: date) -> None:
     """Append entries whose headword isn't in _words.md yet, numbered on.
 
@@ -658,9 +698,7 @@ def _append_new_words(words_text: str, today: date) -> None:
     WORDS_FILE.touch()
     existing = WORDS_FILE.read_text(encoding="utf-8").rstrip()
     page   = [l for l in existing.splitlines() if l.strip()]
-    # ~70 old entries are a bare "**Belie**" with the definition on later lines,
-    # so a page line with no colon is retried as if it had one.
-    keys   = {k for k in (_word_key(l) or _word_key(l + ":") for l in page) if k}
+    keys   = _page_word_keys(page)
     bodies = {_clean_word_line(l) for l in page}   # catches headless entries
 
     blocks: list[list[str]] = []
@@ -757,21 +795,25 @@ def parse(today: date, allow_today: bool = False):
                       if _plain_heading(k) == heading or _plain_heading(k).startswith(heading)), None)
         if match is not None:
             journal_sections[key] = _strip_reading_links(match) if key == "alanon" else match
+    # A Marcus Aurelius passage gets bold citation, quoted English and the
+    # original Greek from Wikisource (verbatim-checked). Any failure saves the
+    # section exactly as written — see meditations_greek.py. Runs on Sententiae
+    # too since 2027, when that section became Sean's book notes, starting with
+    # the Meditations; it goes BEFORE format_sententiae, which would otherwise
+    # bold the citation and hide it from this step.
+    for key in ("tolstoy", "sententiae"):
+        if journal_sections.get(key):
+            try:
+                journal_sections[key] = meditations_greek.format_calendar(
+                    journal_sections[key])
+            except Exception as exc:
+                print(f"  Meditations: formatting skipped — {exc}")
     # A raw PDF paste → the journal's display layout (bold citation, quoted
     # translation, italic original), so next year's On This Day shows it the
     # way the OneNote-era entries look. See sententiae_format for the rules.
     if journal_sections.get("sententiae"):
         journal_sections["sententiae"] = sententiae_format.format_sententiae(
             journal_sections["sententiae"])
-    # A Marcus Aurelius passage under Calendar of Wisdom gets the same layout,
-    # plus the original Greek from Wikisource (verbatim-checked). Any failure
-    # saves the section exactly as written — see meditations_greek.py.
-    if journal_sections.get("tolstoy"):
-        try:
-            journal_sections["tolstoy"] = meditations_greek.format_calendar(
-                journal_sections["tolstoy"])
-        except Exception as exc:
-            print(f"  Meditations: formatting skipped — {exc}")
 
     if any(journal_sections.values()):
         # _journal/MM-DD.md is perennial — keyed by calendar day, because the
@@ -803,7 +845,7 @@ def parse(today: date, allow_today: bool = False):
         print("  No journal content — skipping.")
 
     # ── 2. Quotes — archive ONLY newly-captured ones ───────────────────────
-    # The ## Quotes section now contains BOTH resurfaced quotes (injected each
+    # The ## Quotes & Words section contains BOTH resurfaced quotes (injected each
     # morning from the lifetime archive for rereading) and anything Sean adds
     # that day. Archiving the whole section would re-archive the resurfaced ones,
     # which then get re-indexed and resurface again — a feedback loop that also
@@ -812,7 +854,9 @@ def parse(today: date, allow_today: bool = False):
     # and gets routed out; the divider and everything below it stays put. (Neither
     # quotes nor ## Words need a "(new)" marker any more — untagged entries were
     # being silently discarded.)
-    quotes_body = sections.get("Quotes", "")
+    # Plain "Quotes" is the pre-2026-12-31 heading; still read so an older or
+    # hand-made note files correctly.
+    quotes_body = sections.get("Quotes & Words", sections.get("Quotes", ""))
     new_quotes = _extract_new_quotes(quotes_body)
     # _has_content, not a bare truthiness test: a Quotes section Sean left empty
     # still yields the section's trailing "---" rule, which used to be archived
@@ -828,6 +872,17 @@ def parse(today: date, allow_today: bool = False):
         topic = study_heading.replace("Daily Study", "").lstrip(" —").strip() if study_heading else ""
         _write_outbox_page(STUDY_DIR, ymd, date_full, study_body, topic=topic)
         print(f"  Daily Study: {ymd}.md")
+
+    # ── 3b. Rhetoric — only on days Sean wrote something ───────────────────
+    # The served definition is filed along with it, so the page makes sense
+    # later, but an untouched section files nothing.
+    rh_heading = next((k for k in sections
+                       if k.split("—")[0].strip() == daily_decks.RHETORIC_HEADING), None)
+    if rh_heading and daily_decks.own_writing(rh_heading, sections[rh_heading]):
+        topic = rh_heading.split("—", 1)[1].strip() if "—" in rh_heading else ""
+        rh_body = re.sub(r"\n+---\s*$", "", sections[rh_heading])
+        _write_outbox_page(RHETORIC_DIR, ymd, date_full, rh_body, topic=topic)
+        print(f"  Rhetoric: {ymd}.md ({topic or 'no device'})")
 
     # ── 4. Notes ───────────────────────────────────────────────────────────
     notes_body = sections.get("Notes", "")
